@@ -1,0 +1,12 @@
+{
+  "id": "darkharasho.team-breakdown",
+  "version": "0.1.2",
+  "tree": "ec4cf40609171038df163f0ba66bb07f9cf025e24d731b5aa618e7bad2b826fd",
+  "verified": true,
+  "grant": [
+    "enemies"
+  ],
+  "signed": "2026-11-29",
+  "approver": "d849ed794bf2c1af",
+  "sig": "nJrEIHbon+nPjH6Bo1w9pZ8IknOQq9RAvvgTy7vCO3Aa/F7gjzCWUWOyPRwZbkSnoXba+T+nuFYVOTajFrO8CA=="
+}
