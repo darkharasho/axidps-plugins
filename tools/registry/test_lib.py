@@ -369,7 +369,11 @@ class EntryTests(unittest.TestCase):
         self.assertIn("not a deeper permission", bad)
         self.assertEqual(why(dict(ENTRY, elevated=["outline"])),
                          ['elevated: "outline" is only for plugins built into axidps'])
-        [reserved] = why(dict(ENTRY, elevated=["world"]))
+        saved, lib.RESERVED = lib.RESERVED, ("world",)
+        try:
+            [reserved] = why(dict(ENTRY, elevated=["world"]))
+        finally:
+            lib.RESERVED = saved
         self.assertIn("no API in axidps yet", reserved)
         self.assertEqual(why(dict(ENTRY, elevated=["textures"])), [])
         self.assertEqual(why(dict(ENTRY, elevated=[])), [])

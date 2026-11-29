@@ -8,8 +8,17 @@ only if all of these hold:
       allowed with its source next to it in the package.
 - [ ] **Every network domain explained.** Each host in `network` is listed in the README with
       what the plugin sends there and gets back.
-- [ ] **Every deeper permission explained.** Each of `world`, `position`, `squad`, `enemies` or
-      `textures` the manifest asks for is explained in the README, with what it does in game.
+- [ ] **Every deeper permission explained.** Each of `world`, `position`, `enemies`, `textures`,
+      `combat` or `logs` the manifest asks for is explained in the README, with what it does in game.
+- [ ] **What leaves the machine.** With `position`, `combat` or `logs`, nothing derived from
+      them is sent to a `network` host unless the README says so. A `logs` uploader names the
+      site it uploads to and says whether it uploads every log or only ones the player picks.
+- [ ] **Nothing that plays for you.** With `combat` or `position`, the plugin only shows
+      information. It doesn't call out what to press or when (rotation helpers, auto-timers on
+      enemy casts).
+- [ ] **World markers are the player's choice.** With `world`, markers come from something the
+      player set up or turned on, and a squad-wide marker (commander, squad mates) can be turned
+      off in the plugin.
 - [ ] **ArenaNet's third-party tool policy.** Nothing in it breaks the policy. That means no
       automation, no input on the player's behalf and no reading game memory beyond what
       axidps gives a plugin.

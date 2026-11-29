@@ -386,11 +386,12 @@ class OwnerTests(unittest.TestCase):
                                     grant, False, TODAY)
 
     def test_reserved_is_refused(self):
-        manifest = dict(self.MANIFEST, permissions=["fight", "enemies", "world"])
+        saved, lib.RESERVED = lib.RESERVED, ("world",)
+        self.addCleanup(setattr, lib, "RESERVED", saved)
         for p in lib.RESERVED:
             with self.assertRaises(owner.Refused, msg=p) as ctx:
                 owner.approval_body("someone.card", "1.0.0", "a" * 64,
-                                    dict(manifest, permissions=["fight", p]), [p], False, TODAY)
+                                    dict(self.MANIFEST, permissions=["fight", p]), [p], False, TODAY)
             self.assertIn("no API", str(ctx.exception))
             with self.assertRaises(owner.Refused, msg=p):
                 owner.pass_body("someone", B64_APPROVER, ["a.b.c"], [p], 90, TODAY)
