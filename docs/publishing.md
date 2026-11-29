@@ -75,7 +75,8 @@ with a pull request as in step 3. Set `"auto": false` in your entry to turn this
 Set `"verify": true` to ask for verification. The owner reviews the package against
 [the checklist](verification.md). A verified version gets the Verified badge.
 
-The deeper permissions are `world`, `position`, `enemies`, `textures`, `combat` and `logs`. A version
+The deeper permissions are `world`, `position`, `enemies`, `textures`, `combat`, `logs` and
+`build`. A version
 that asks for any of them can still be listed, but it won't load until the owner approves it.
 The owner can approve one version (it gets Verified), or give the plugin a **standing
 approval** for those permissions. With a standing approval, every later version that asks for

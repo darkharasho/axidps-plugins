@@ -347,6 +347,7 @@ class ManifestTests(unittest.TestCase):
 
     def test_deeper(self):
         self.assertEqual(lib.deeper(["fight", "world", "textures", "nope"]), ["world", "textures"])
+        self.assertEqual(lib.deeper(["fight", "build", "squad"]), ["build"])
 
 
 class EntryTests(unittest.TestCase):
