@@ -352,13 +352,13 @@ class AutoListTests(unittest.TestCase):
 
 
 class OwnerTests(unittest.TestCase):
-    MANIFEST = {"id": "someone.card", "version": "1.0.0", "permissions": ["fight", "world"]}
+    MANIFEST = {"id": "someone.card", "version": "1.0.0", "permissions": ["fight", "enemies"]}
 
     def test_approval_body(self):
         body = owner.approval_body("someone.card", "1.0.0", "a" * 64, self.MANIFEST,
-                                   ["world"], False, TODAY)
+                                   ["enemies"], False, TODAY)
         self.assertEqual(body, {"id": "someone.card", "version": "1.0.0", "tree": "a" * 64,
-                                "verified": True, "grant": ["world"], "signed": TODAY})
+                                "verified": True, "grant": ["enemies"], "signed": TODAY})
         self.assertEqual(lib.shape_problems("approval", body), [])
         plain = owner.approval_body("someone.card", "1.0.0", "a" * 64, self.MANIFEST, [], True, TODAY)
         self.assertEqual((plain["verified"], plain["grant"]), (False, []))
@@ -368,16 +368,16 @@ class OwnerTests(unittest.TestCase):
         self.assertEqual(owner.grant_for(e, [], False), ["textures"])
         self.assertEqual(owner.grant_for(e, ["textures"], False), ["textures"])
         with self.assertRaises(owner.Refused) as ctx:
-            owner.grant_for(e, ["world"], False)
+            owner.grant_for(e, ["enemies"], False)
         self.assertIn("isn't in elevated", str(ctx.exception))
         self.assertEqual(owner.grant_for(e, [], True), [])
 
     def test_grant_with_no_verify_is_refused(self):
         with self.assertRaises(owner.Refused):
             owner.approval_body("someone.card", "1.0.0", "a" * 64, self.MANIFEST,
-                                ["world"], True, TODAY)
+                                ["enemies"], True, TODAY)
         with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
-            owner.approve_args(["someone.card", "1.0.0", "--grant", "world", "--no-verify"])
+            owner.approve_args(["someone.card", "1.0.0", "--grant", "enemies", "--no-verify"])
 
     def test_grant_must_be_deeper_and_in_the_manifest(self):
         for grant in (["squad"], ["fight"], ["nope"]):
@@ -385,24 +385,34 @@ class OwnerTests(unittest.TestCase):
                 owner.approval_body("someone.card", "1.0.0", "a" * 64, self.MANIFEST,
                                     grant, False, TODAY)
 
+    def test_reserved_is_refused(self):
+        manifest = dict(self.MANIFEST, permissions=["fight", "enemies", "world"])
+        for p in lib.RESERVED:
+            with self.assertRaises(owner.Refused, msg=p) as ctx:
+                owner.approval_body("someone.card", "1.0.0", "a" * 64,
+                                    dict(manifest, permissions=["fight", p]), [p], False, TODAY)
+            self.assertIn("no API", str(ctx.exception))
+            with self.assertRaises(owner.Refused, msg=p):
+                owner.pass_body("someone", B64_APPROVER, ["a.b.c"], [p], 90, TODAY)
+
     def test_pass_body(self):
-        body = owner.pass_body("someone", B64_APPROVER, ["someone.*", "other.card"], ["world"],
+        body = owner.pass_body("someone", B64_APPROVER, ["someone.*", "other.card"], ["enemies"],
                                90, TODAY)
         self.assertEqual(body, {"login": "someone", "ids": ["someone.*", "other.card"],
-                                "grant": ["world"], "expires": "2027-02-24",
+                                "grant": ["enemies"], "expires": "2027-02-24",
                                 "key": B64_APPROVER})
         self.assertEqual(lib.shape_problems("pass", body), [])
-        for args in [("bad login!", B64_APPROVER, ["a.b.c"], ["world"]),
-                     ("someone", "AAAA", ["a.b.c"], ["world"]),
-                     ("someone", B64_APPROVER, ["*"], ["world"]),
-                     ("someone", B64_APPROVER, ["axidps.*"], ["world"]),
-                     ("someone", B64_APPROVER, [], ["world"]),
+        for args in [("bad login!", B64_APPROVER, ["a.b.c"], ["enemies"]),
+                     ("someone", "AAAA", ["a.b.c"], ["enemies"]),
+                     ("someone", B64_APPROVER, ["*"], ["enemies"]),
+                     ("someone", B64_APPROVER, ["axidps.*"], ["enemies"]),
+                     ("someone", B64_APPROVER, [], ["enemies"]),
                      ("someone", B64_APPROVER, ["a.b.c"], []),
                      ("someone", B64_APPROVER, ["a.b.c"], ["fight"])]:
             with self.assertRaises(owner.Refused, msg=args):
                 owner.pass_body(*args, 90, TODAY)
         with self.assertRaises(owner.Refused):
-            owner.pass_body("someone", B64_APPROVER, ["a.b.c"], ["world"], 0, TODAY)
+            owner.pass_body("someone", B64_APPROVER, ["a.b.c"], ["enemies"], 0, TODAY)
 
     def test_revocations_match_trust_rs(self):
         r = {"seq": 3, "versions": [], "verifications": [], "ids": [], "passes": [],

@@ -84,6 +84,10 @@ rather than Verified, because nobody read that version's code.
 A new standing approval replaces the old one and revokes it, so a narrower grant takes effect
 everywhere.
 
+`world`, `position` and `squad` are reserved: axidps has no API for them yet. A manifest may
+name them, but CI refuses an entry that lists them in `elevated`, and the owner can't grant
+them until an axidps release ships the API.
+
 List the ones your plugin needs in the entry's `"elevated"`, for example
 `"elevated": ["textures"]`, or `[]` if it needs none. CI fails a new version whose manifest asks
 for a different set of deeper permissions than `elevated` lists. The owner's approval grants

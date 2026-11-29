@@ -30,6 +30,10 @@ ICONS = ("chart", "users", "shield", "swords", "activity", "x", "grid", "layers"
 BASIC = ("fight",)
 DEEPER = ("world", "position", "squad", "enemies", "textures")
 PRIVILEGED = ("outline",)
+# Deeper permissions no axidps release has an API for yet. A manifest may name them, but no
+# entry may list them in `elevated` and no approval or pass may grant them: a grant would
+# unlock nothing, and the API that ships later is what the review has to judge.
+RESERVED = ("world", "position", "squad")
 U64_MAX = 2**64 - 1
 
 _SPKI = bytes.fromhex("302a300506032b6570032100")
@@ -562,6 +566,8 @@ def check_entry(entry, file_id):
                 out.append(f'elevated: "{x}" is only for plugins built into axidps')
             elif x not in DEEPER:
                 out.append(f'elevated: "{x}" is not a deeper permission ({", ".join(DEEPER)})')
+            elif x in RESERVED:
+                out.append(f'elevated: "{x}" has no API in axidps yet, so it can\'t be granted')
             elif x in el[:i]:
                 out.append(f'elevated: "{x}" is listed twice')
     vs = entry.get("versions")

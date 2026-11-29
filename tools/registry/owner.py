@@ -35,6 +35,8 @@ def approval_body(pid, version, tree, manifest, grant, no_verify, today):
     for g in grant:
         if g not in lib.DEEPER:
             raise Refused(f'"{g}" isn\'t a deeper permission ({", ".join(lib.DEEPER)})')
+        if g in lib.RESERVED:
+            raise Refused(f'"{g}" has no API in axidps yet, so it can\'t be granted')
         if g not in manifest["permissions"]:
             raise Refused(f'the manifest doesn\'t ask for "{g}"')
     if manifest["id"] != pid or manifest["version"] != version:
@@ -70,6 +72,9 @@ def pass_body(login, key_b64, ids, grant, days, today):
         raise Refused("--ids must list plugin ids or prefix.* patterns (not axidps.*)")
     if not grant or not all(g in lib.DEEPER for g in grant):
         raise Refused(f"--grant must list deeper permissions ({', '.join(lib.DEEPER)})")
+    for g in grant:
+        if g in lib.RESERVED:
+            raise Refused(f'"{g}" has no API in axidps yet, so it can\'t be granted')
     if not 1 <= days <= 366:
         raise Refused("--days must be 1-366")
     expires = datetime.date.fromisoformat(today) + datetime.timedelta(days=days)
