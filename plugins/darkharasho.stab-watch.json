@@ -1,0 +1,19 @@
+{
+  "id": "darkharasho.stab-watch",
+  "owner": "darkharasho",
+  "maintainers": [],
+  "repo": "darkharasho/axidps-stab-watch",
+  "description": "Shows who in your group has stability and aegis right now, and warns when your group loses its stability in a fight.",
+  "icon": "shield",
+  "versions": [
+    {
+      "version": "0.1.0",
+      "tag": "v0.1.0",
+      "asset": "stab-watch.zip"
+    }
+  ],
+  "elevated": [
+    "combat"
+  ],
+  "verify": true
+}

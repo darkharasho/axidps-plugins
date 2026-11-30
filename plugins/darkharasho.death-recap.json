@@ -1,0 +1,19 @@
+{
+  "id": "darkharasho.death-recap",
+  "owner": "darkharasho",
+  "maintainers": [],
+  "repo": "darkharasho/axidps-death-recap",
+  "description": "Shows what killed you: when you die, a card above the middle of the screen names who finished and downed you, your last seconds and what led there. Clicks pass through it.",
+  "icon": "x",
+  "versions": [
+    {
+      "version": "0.1.0",
+      "tag": "v0.1.0",
+      "asset": "death-recap.zip"
+    }
+  ],
+  "elevated": [
+    "combat"
+  ],
+  "verify": true
+}
