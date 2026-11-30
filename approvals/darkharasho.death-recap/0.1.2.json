@@ -1,0 +1,12 @@
+{
+  "id": "darkharasho.death-recap",
+  "version": "0.1.2",
+  "tree": "894b0954de42fc291836c40f0867700aca903bfbe022a8ed6c686c3b8bc7ec12",
+  "verified": true,
+  "grant": [
+    "combat"
+  ],
+  "signed": "2026-11-30",
+  "approver": "d849ed794bf2c1af",
+  "sig": "6/6pJxyywHwGwW8WJkEGveloPredPAlpXhlQo9xnJ4pv43hIN6aUAULRswbSFz+EmDD13exv7V+ONNGDTOdCAQ=="
+}
