@@ -5,6 +5,10 @@
   "repo": "darkharasho/axidps-tag-compass",
   "description": "A small compass that points to your commander with the distance and height, and rings over downed squad mates in the world.",
   "icon": "activity",
+  "thumbnail": "media/thumb.png",
+  "screenshots": [
+    "media/compass.png"
+  ],
   "versions": [
     {
       "version": "0.1.0",

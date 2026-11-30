@@ -5,6 +5,10 @@
   "repo": "darkharasho/axidps-stab-watch",
   "description": "Shows who in your group has stability and aegis right now, and warns when your group loses its stability in a fight.",
   "icon": "shield",
+  "thumbnail": "media/thumb.png",
+  "screenshots": [
+    "media/window.png"
+  ],
   "versions": [
     {
       "version": "0.1.0",

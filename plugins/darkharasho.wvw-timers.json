@@ -5,6 +5,10 @@
   "repo": "darkharasho/axidps-wvw-timers",
   "description": "WvW objectives under Righteous Indignation with their countdowns, and a live log of flips in your match.",
   "icon": "activity",
+  "thumbnail": "media/thumb.png",
+  "screenshots": [
+    "media/window.png"
+  ],
   "versions": [
     {
       "version": "0.1.0",
