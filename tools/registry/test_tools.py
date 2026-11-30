@@ -312,6 +312,30 @@ class MediaTests(unittest.TestCase):
             build_index.http_fetch("https://example.com/x.png", 10)
 
 
+class IndexFixtureTests(unittest.TestCase):
+    def test_the_host_fixture_has_media_and_verifies(self):
+        import index_fixture
+        out = tempfile.mkdtemp()
+        self.addCleanup(__import__("shutil").rmtree, out)
+        index, warnings = index_fixture.make(out, index_key=SEED7, approver_key=seed_pem([8] * 32))
+        self.assertEqual(warnings, [])
+        with open(os.path.join(out, "index.json"), "rb") as f:
+            data = f.read()
+        with open(os.path.join(out, "index.json.sig"), encoding="ascii") as f:
+            sig = f.read().strip()
+        self.assertTrue(lib.verify_bytes(lib.INDEX_PREFIX, data, sig, [APPROVER_PUB]))
+        [listing] = json.loads(data)["plugins"]
+        self.assertEqual(len(listing["screenshots"]), 2)
+        self.assertEqual(set(listing["readme"]["images"]), {"media/shot1.png", "./media/logo.png"})
+        for m in [listing["thumbnail"], *listing["screenshots"], listing["readme"],
+                  *listing["readme"]["images"].values()]:
+            path = m["url"][len(lib.media_url("someone/hello", "v1.0.0", "")):]
+            with open(os.path.join(out, "repo", path), "rb") as f:
+                self.assertEqual(media(m["url"], f.read()), {k: m[k] for k in ("url", "sha256", "size")})
+        self.assertEqual((len(index["approvals"]), len(index["passes"])), (1, 1))
+        self.assertEqual(index["revoked"]["seq"], 1)
+
+
 class StandingTests(unittest.TestCase):
     BODY = {"id": "someone.card", "grant": ["textures"], "signed": TODAY}
 
