@@ -658,7 +658,74 @@ def _window(w, i, out):
 # ---------------------------------------------------------------- registry entries
 
 ENTRY_FIELDS = ("id", "owner", "maintainers", "repo", "description", "icon", "verify",
-                "elevated", "versions", "auto")
+                "elevated", "versions", "auto", "thumbnail", "screenshots")
+
+# Store page media: a thumbnail, screenshots and README.md, fetched from the plugin's repo at the
+# newest version's tag (raw.githubusercontent.com only; the host checks the same).
+IMAGE_TYPES = ("png", "jpg", "jpeg", "webp", "gif")
+MAX_IMAGE = 2 * 1024 * 1024
+MAX_README = 256 * 1024
+MAX_SCREENSHOTS = 6
+MAX_README_IMAGES = 12
+RAW_PREFIX = "https://raw.githubusercontent.com/"
+_PATH_PART = re.compile(r"[A-Za-z0-9._+-]{1,100}", re.ASCII)
+
+
+def _clean_path(path):
+    """`path` as a repo-relative path with `.` parts dropped, or None if it has `..`, an empty
+    part, a leading `/` or characters outside A-Z a-z 0-9 . _ + -."""
+    if not isinstance(path, str) or path.startswith("/") or len(path) > 400:
+        return None
+    parts = [p for p in path.split("/") if p != "."]
+    if not parts or any(p in ("", "..") or not _PATH_PART.fullmatch(p) for p in parts):
+        return None
+    return "/".join(parts)
+
+
+def media_path(ref, repo):
+    """The repo-relative path that `ref` names in `repo` ("owner/name"), or None. `ref` is a
+    path (resolved against the repo root) or an https link into the same repo:
+    raw.githubusercontent.com/<repo>/<ref>/<path> or github.com/<repo>/blob|raw/<ref>/<path>.
+    A link's own ref is ignored: media is always fetched at the newest version's tag."""
+    if not isinstance(ref, str) or not isinstance(repo, str):
+        return None
+    ref = ref.strip()
+    if "://" not in ref:
+        return _clean_path(ref)
+    ref = ref.split("#", 1)[0].split("?", 1)[0]
+    owner_name = repo.lower() + "/"
+    for prefix, kinds in ((RAW_PREFIX, None), ("https://github.com/", ("blob", "raw"))):
+        if not ref.startswith(prefix):
+            continue
+        rest = ref[len(prefix):]
+        if not rest.lower().startswith(owner_name):
+            return None
+        parts = rest[len(owner_name):].split("/")
+        if kinds is not None:
+            if not parts or parts[0] not in kinds:
+                return None
+            parts = parts[1:]
+        if len(parts) < 2 or not parts[0]:
+            return None
+        return _clean_path("/".join(parts[1:]))
+    return None
+
+
+def image_path(ref, repo):
+    """media_path() of an image of a supported type (png, jpg, jpeg, webp, gif), else None."""
+    path = media_path(ref, repo)
+    if path is None or "." not in path.rsplit("/", 1)[-1]:
+        return None
+    return path if path.rsplit(".", 1)[1].lower() in IMAGE_TYPES else None
+
+
+def media_url(repo, tag, path):
+    return f"{RAW_PREFIX}{repo}/{tag}/{path}"
+
+
+_IMAGE_REF = ("must be a path in the plugin's repo or an https link into it "
+              "(raw.githubusercontent.com or github.com/.../blob|raw/...), to a "
+              f"{', '.join(IMAGE_TYPES)} file, with no .. or other hosts")
 
 
 def check_entry(entry, file_id):
@@ -687,6 +754,18 @@ def check_entry(entry, file_id):
         out.append("description: must be text of at most 300 characters")
     if "icon" in entry and entry["icon"] not in ICONS:
         out.append(f"icon: must be one of {', '.join(ICONS)}")
+    if "thumbnail" in entry and image_path(entry["thumbnail"], repo) is None:
+        out.append(f"thumbnail: {_IMAGE_REF}")
+    if "screenshots" in entry:
+        shots = entry["screenshots"]
+        if not isinstance(shots, list):
+            out.append("screenshots: must be a list")
+        else:
+            if len(shots) > MAX_SCREENSHOTS:
+                out.append(f"screenshots: {len(shots)} given, at most {MAX_SCREENSHOTS}")
+            for i, x in enumerate(shots):
+                if image_path(x, repo) is None:
+                    out.append(f"screenshots[{i}]: {_IMAGE_REF}")
     if not isinstance(entry.get("verify", False), bool):
         out.append("verify: must be true or false")
     if not isinstance(entry.get("auto", True), bool):

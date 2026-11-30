@@ -38,6 +38,13 @@ class Registry:
         write(os.path.join(self.root, "keys/approvers.txt"), f"# approvers\n{B64_APPROVER}\n".encode())
         write(os.path.join(self.root, "revoked.json"),
               {"seq": 0, "versions": [], "verifications": [], "ids": [], "passes": []})
+        self.remote = {}  # url: bytes, what raw.githubusercontent.com serves
+        self.fetched = []
+
+    def fetch(self, url, limit):
+        self.fetched.append(url)
+        data = self.remote.get(url)
+        return None if data is None else data[:limit + 1]
 
     def entry(self, entry):
         write(os.path.join(self.root, f"plugins/{entry['id']}.json"), entry)
@@ -53,7 +60,7 @@ class Registry:
         return obj
 
     def build(self, generated="2026-11-26T12:00:00Z"):
-        return build_index.build(self.root, self.packages, generated)
+        return build_index.build(self.root, self.packages, generated, fetch=self.fetch)
 
 
 class BuildIndexTests(unittest.TestCase):
@@ -158,6 +165,151 @@ class BuildIndexTests(unittest.TestCase):
         index, _ = self.r.build()
         [listing] = index["plugins"]
         self.assertEqual(listing["elevated"], ["textures"])
+
+
+RAW = "https://raw.githubusercontent.com/someone/card/v1.0.0/"
+
+
+def media(url, data):
+    return {"url": url, "sha256": lib.sha256_hex(data), "size": len(data)}
+
+
+class MediaTests(unittest.TestCase):
+    def setUp(self):
+        self.r = Registry(self)
+        self.r.package("someone.card", "1.0.0", good_files())
+
+    def entry(self, **fields):
+        self.r.entry(dict(ENTRY, **fields))
+
+    def serve(self, path, data):
+        self.r.remote[RAW + path] = data
+        return data
+
+    def test_thumbnail_screenshots_and_readme(self):
+        thumb = self.serve("media/thumb.png", b"\x89PNG thumb")
+        one = self.serve("shots/one.jpg", b"jpg one")
+        two = self.serve("b.webp", b"webp two")
+        readme = self.serve("README.md", b"# Card\n![Shot](shots/one.jpg)\n")
+        self.entry(thumbnail="media/thumb.png", screenshots=[
+            "./shots/one.jpg", "https://github.com/someone/card/blob/main/b.webp"])
+        index, warnings = self.r.build()
+        [listing] = index["plugins"]
+        self.assertEqual(listing["thumbnail"], media(RAW + "media/thumb.png", thumb))
+        self.assertEqual(listing["screenshots"], [media(RAW + "shots/one.jpg", one),
+                                                  media(RAW + "b.webp", two)])
+        self.assertEqual(listing["readme"], dict(
+            media(RAW + "README.md", readme),
+            images={"shots/one.jpg": media(RAW + "shots/one.jpg", one)}))
+        self.assertTrue(all(u.startswith(lib.RAW_PREFIX) for u in self.r.fetched))
+        self.assertEqual(len(self.r.fetched), len(set(self.r.fetched)), "each file once")
+        # The fields survive render(): what the client parses.
+        self.assertEqual(json.loads(build_index.render(index))["plugins"][0], listing)
+
+    def test_media_comes_from_the_newest_listed_tag(self):
+        self.r.entry(dict(ENTRY, thumbnail="t.png", versions=ENTRY["versions"] + [
+            {"version": "1.1.0", "tag": "v1.1.0", "asset": "card.zip"}]))
+        self.r.package("someone.card", "1.1.0", good_files({"version": "1.1.0"}))
+        new = b"new thumb"
+        self.r.remote["https://raw.githubusercontent.com/someone/card/v1.1.0/t.png"] = new
+        self.serve("t.png", b"old thumb")
+        [listing] = self.r.build()[0]["plugins"]
+        self.assertEqual(listing["thumbnail"]["sha256"], lib.sha256_hex(new))
+
+    def test_missing_or_oversize_thumbnail_or_screenshot_skips_the_entry(self):
+        self.entry(thumbnail="t.png")
+        index, warnings = self.r.build()
+        self.assertEqual(index["plugins"], [])
+        self.assertTrue(any("plugins/someone.card.json skipped: thumbnail: t.png isn't in"
+                            in w for w in warnings), warnings)
+        self.serve("t.png", b"x")
+        self.serve("big.png", bytes(lib.MAX_IMAGE + 1))
+        self.entry(thumbnail="t.png", screenshots=["big.png"])
+        index, warnings = self.r.build()
+        self.assertEqual(index["plugins"], [])
+        self.assertTrue(any("screenshots[0]: big.png is more than" in w for w in warnings),
+                        warnings)
+        self.serve("big.png", bytes(lib.MAX_IMAGE))  # exactly the cap is fine
+        [listing] = self.r.build()[0]["plugins"]
+        self.assertEqual(listing["screenshots"][0]["size"], lib.MAX_IMAGE)
+
+    def test_no_media_no_fields(self):
+        self.entry()
+        [listing] = self.r.build()[0]["plugins"]
+        self.assertFalse({"thumbnail", "screenshots", "readme"} & set(listing))
+
+    def test_oversize_or_binary_readme_is_left_out(self):
+        self.entry()
+        self.serve("README.md", b"x" * (lib.MAX_README + 1))
+        [listing], warnings = (lambda i, w: (i["plugins"], w))(*self.r.build())
+        self.assertNotIn("readme", listing)
+        self.assertTrue(any("README.md left out" in w for w in warnings), warnings)
+        self.serve("README.md", b"\xff\xfe")
+        self.assertNotIn("readme", self.r.build()[0]["plugins"][0])
+        self.serve("README.md", b"x" * lib.MAX_README)
+        self.assertEqual(self.r.build()[0]["plugins"][0]["readme"]["size"], lib.MAX_README)
+
+    def test_readme_images(self):
+        self.entry()
+        a = self.serve("img/a.png", b"a")
+        b = self.serve("b.gif", b"b")
+        c = self.serve("deep/c.jpeg", b"c")
+        self.serve("big.png", bytes(lib.MAX_IMAGE + 1))
+        self.serve("logo.svg", b"<svg/>")
+        text = "\n".join([
+            "# Card",
+            "![A](img/a.png) and again ![A2](./img/a.png \"title\")",
+            "![B](< b.gif >)",
+            "![C](https://raw.githubusercontent.com/Someone/card/main/deep/c.jpeg 'c')",
+            "![C2](https://github.com/someone/card/blob/v0.9/deep/c.jpeg)",
+            "![other host](https://example.com/x.png)",
+            "![other repo](https://raw.githubusercontent.com/someone/other/main/img/a.png)",
+            "![data](data:image/png;base64,AAAA)",
+            "![svg](logo.svg)",
+            "![up](../img/a.png)",
+            "![missing](nope.png)",
+            "![big](big.png)",
+            "[not an image](img/a.png)",
+            "```",
+            "![in code](img/a.png?code)",
+            "```",
+        ])
+        readme = self.serve("README.md", text.encode())
+        index, warnings = self.r.build()
+        [listing] = index["plugins"]
+        self.assertEqual(listing["readme"], dict(media(RAW + "README.md", readme), images={
+            "img/a.png": media(RAW + "img/a.png", a),
+            "./img/a.png": media(RAW + "img/a.png", a),
+            "b.gif": media(RAW + "b.gif", b),
+            "https://raw.githubusercontent.com/Someone/card/main/deep/c.jpeg":
+                media(RAW + "deep/c.jpeg", c),
+            "https://github.com/someone/card/blob/v0.9/deep/c.jpeg": media(RAW + "deep/c.jpeg", c),
+        }))
+        self.assertTrue(any("README image nope.png left out" in w for w in warnings), warnings)
+        self.assertTrue(any("README image big.png left out" in w for w in warnings), warnings)
+        self.assertNotIn(RAW + "logo.svg", self.r.fetched)
+
+    def test_readme_images_are_capped(self):
+        self.entry()
+        for n in range(lib.MAX_README_IMAGES + 3):
+            self.serve(f"{n}.png", b"%d" % n)
+        self.serve("README.md", "".join(
+            f"![{n}]({n}.png)\n" for n in range(lib.MAX_README_IMAGES + 3)).encode())
+        index, warnings = self.r.build()
+        images = index["plugins"][0]["readme"]["images"]
+        self.assertEqual(list(images), [f"{n}.png" for n in range(lib.MAX_README_IMAGES)])
+
+    def test_a_failed_fetch_stops_the_build(self):
+        self.entry()
+
+        def broken(url, limit):
+            raise build_index.FetchError(f"{url}: HTTP 500")
+        with self.assertRaises(build_index.FetchError):
+            build_index.build(self.r.root, self.r.packages, "2026-11-26T12:00:00Z", fetch=broken)
+
+    def test_http_fetch_only_goes_to_raw_githubusercontent(self):
+        with self.assertRaises(build_index.FetchError):
+            build_index.http_fetch("https://example.com/x.png", 10)
 
 
 class StandingTests(unittest.TestCase):

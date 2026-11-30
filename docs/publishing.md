@@ -46,6 +46,7 @@ Add `plugins/<id>.json`, with the file name matching the id:
 - `description` (up to 300 characters) and `icon` are optional. `icon` is one of `chart`,
   `users`, `shield`, `swords`, `activity`, `x`, `grid`, `layers`, `sliders`, `plug`,
   `download`, `columns` or `plus`. Without it, the first window's icon is used.
+- `thumbnail` and `screenshots` are optional. See [Store page](#store-page-thumbnail-screenshots-and-readme).
 
 CI downloads each new version's zip and checks it the way an install would. It comments the
 tree hash, the SHA-256, the permissions and the network hosts. A pull request that asks only
@@ -54,6 +55,38 @@ automatically.
 
 Once merged, the registry mirrors the zip to its own release `<id>@<version>`, so installs keep
 working even if your repository changes. The version then appears in the store as Unverified.
+
+## Store page: thumbnail, screenshots and README
+
+The store shows each plugin as a row with an optional thumbnail. Clicking it opens the plugin's
+page, which shows its screenshots and its README.
+
+```json
+  "thumbnail": "media/thumb.png",
+  "screenshots": ["media/overview.png", "https://github.com/your-github-login/dps-card/blob/main/media/settings.webp"]
+```
+
+- `thumbnail` is one image, shown at 16:9 (about 128 px wide in the list). Without it, the
+  store shows the icon in its place.
+- `screenshots` is a list of up to 6 images. The first is the large one on the plugin's page.
+- Each is a path in your repository, from its root (like `media/thumb.png`), or an https link
+  into the same repository: `https://raw.githubusercontent.com/<repo>/<ref>/<path>` or
+  `https://github.com/<repo>/blob/<ref>/<path>` (or `/raw/`). Paths use `A-Z a-z 0-9 . _ + -`
+  and `/`, with no `..`. Links to other repositories or other sites aren't allowed.
+- Images must be `.png`, `.jpg`, `.jpeg`, `.webp` or `.gif`, at most 2 MB each.
+- The README is `README.md` at the root of your repository. It's optional, and it can be at
+  most 256 KB. A README that's missing or too big is just left off the page.
+- The README's images (`![alt](path)`) are shown if they're paths in your repository or links
+  into it, as above. The first 12 are shown. Images from other sites, `data:` images, other
+  file types, and images that are missing or bigger than 2 MB are left out. Raw HTML in the
+  README isn't shown, and links show where they go but don't open from the store.
+
+All of these files are read from your repository at the tag of your newest listed version,
+whatever branch or tag a link names. To change them, publish a new version. The index records
+each file's SHA-256, and axidps refuses a file that doesn't match, so don't move a tag after
+it's listed. If the thumbnail or a screenshot is missing at that tag, or bigger than 2 MB, the
+plugin is left out of the store until that's fixed, with a warning in the registry's Publish
+run.
 
 ## Later versions: just publish a release
 

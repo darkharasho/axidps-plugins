@@ -503,6 +503,50 @@ class EntryTests(unittest.TestCase):
         for i, (entry, file_id) in enumerate(bad):
             self.assertTrue(lib.check_entry(entry, file_id), i)
 
+    def test_media_fields(self):
+        good = dict(ENTRY, thumbnail="media/thumb.png", screenshots=[
+            "./shots/one.JPG", "https://raw.githubusercontent.com/someone/card/main/a/b.webp",
+            "https://github.com/Someone/Card/blob/v1.0.0/c.gif",
+            "https://github.com/someone/card/raw/main/d.jpeg?raw=true", "e.png"])
+        self.assertEqual(lib.check_entry(good, "someone.card"), [])
+        self.assertEqual(lib.check_entry(dict(ENTRY, screenshots=[]), "someone.card"), [])
+        bad_refs = ["../x.png", "a/../b.png", "/abs.png", "a//b.png", "a\\b.png", "c:x.png",
+                    "x.svg", "x", "media/", "a b.png", "a%20b.png", "",
+                    "http://raw.githubusercontent.com/someone/card/main/x.png",
+                    "https://example.com/someone/card/main/x.png",
+                    "https://raw.githubusercontent.com/someone/other/main/x.png",
+                    "https://raw.githubusercontent.com/someone/card-x/main/x.png",
+                    "https://raw.githubusercontent.com/someone/card/main/../x.png",
+                    "https://raw.githubusercontent.com/someone/card/main",
+                    "https://github.com/someone/card/tree/main/x.png",
+                    "https://github.com/someone/other/blob/main/x.png",
+                    "https://raw.githubusercontent.com.evil.com/someone/card/main/x.png", 7, None]
+        for ref in bad_refs:
+            [why] = lib.check_entry(dict(ENTRY, thumbnail=ref), "someone.card")
+            self.assertTrue(why.startswith("thumbnail: "), (ref, why))
+            [why] = lib.check_entry(dict(ENTRY, screenshots=["ok.png", ref]), "someone.card")
+            self.assertTrue(why.startswith("screenshots[1]: "), (ref, why))
+        [why] = lib.check_entry(dict(ENTRY, screenshots=["a.png"] * 7), "someone.card")
+        self.assertEqual(why, "screenshots: 7 given, at most 6")
+        self.assertEqual(lib.check_entry(dict(ENTRY, screenshots="a.png"), "someone.card"),
+                         ["screenshots: must be a list"])
+
+    def test_media_path(self):
+        repo = "someone/card"
+        cases = {
+            "./media/./a.png": "media/a.png",
+            " media/a.png ": "media/a.png",
+            "https://raw.githubusercontent.com/someone/card/v2/media/a.png": "media/a.png",
+            "https://github.com/someone/card/blob/main/media/a.png#x": "media/a.png",
+            "https://github.com/someone/card/raw/main/a.png": "a.png",
+        }
+        for ref, want in cases.items():
+            self.assertEqual(lib.media_path(ref, repo), want, ref)
+        self.assertEqual(lib.media_url(repo, "v1.0.0", "media/a.png"),
+                         "https://raw.githubusercontent.com/someone/card/v1.0.0/media/a.png")
+        self.assertIsNone(lib.image_path("README.md", repo))
+        self.assertEqual(lib.image_path("A.PNG", repo), "A.PNG")
+
 
 class SignedShapeTests(unittest.TestCase):
     """Field shapes as trust.rs parses them."""
