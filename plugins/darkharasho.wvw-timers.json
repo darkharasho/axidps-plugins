@@ -1,0 +1,19 @@
+{
+  "id": "darkharasho.wvw-timers",
+  "owner": "darkharasho",
+  "maintainers": [],
+  "repo": "darkharasho/axidps-wvw-timers",
+  "description": "WvW objectives under Righteous Indignation with their countdowns, and a live log of flips in your match.",
+  "icon": "activity",
+  "versions": [
+    {
+      "version": "0.1.0",
+      "tag": "v0.1.0",
+      "asset": "wvw-timers.zip"
+    }
+  ],
+  "elevated": [
+    "gw2api"
+  ],
+  "verify": true
+}

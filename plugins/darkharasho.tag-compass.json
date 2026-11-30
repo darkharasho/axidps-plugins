@@ -1,0 +1,20 @@
+{
+  "id": "darkharasho.tag-compass",
+  "owner": "darkharasho",
+  "maintainers": [],
+  "repo": "darkharasho/axidps-tag-compass",
+  "description": "A small compass that points to your commander with the distance and height, and rings over downed squad mates in the world.",
+  "icon": "activity",
+  "versions": [
+    {
+      "version": "0.1.0",
+      "tag": "v0.1.0",
+      "asset": "tag-compass.zip"
+    }
+  ],
+  "elevated": [
+    "position",
+    "world"
+  ],
+  "verify": true
+}
