@@ -1,0 +1,13 @@
+{
+  "id": "darkharasho.tag-compass",
+  "version": "0.1.1",
+  "tree": "a75616028605307e8423a78e2689d46e35821c19e18b4d6770765f0cfbe0b715",
+  "verified": true,
+  "grant": [
+    "position",
+    "world"
+  ],
+  "signed": "2026-11-30",
+  "approver": "d849ed794bf2c1af",
+  "sig": "2c+WDpPgqZEDLbP8JkkleEbpGPwdy6URyRLhrgIh21Og39zyiYo4wzvH+HicJ+kjNAPxxq65bv70PUnTJvc9Cw=="
+}
