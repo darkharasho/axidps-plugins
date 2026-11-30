@@ -1,6 +1,6 @@
 """Registry rules shared by CI and the owner's tools. Mirrors axidps's crates/axidps-plugins:
 sign.rs (canonical JSON, signatures), tree.rs (tree hash), keys.rs (key ids), trust.rs (signed
-object shapes), manifest.rs and install.rs (package rules). Standard library plus the openssl
+object shapes), manifest.rs, hotkey.rs and install.rs (package rules). Standard library plus the openssl
 CLI only. A private key only ever goes to openssl on stdin."""
 
 import base64
@@ -27,13 +27,18 @@ REGISTRY = "darkharasho/axidps-plugins"
 PACKAGE_PREFIX = f"https://github.com/{REGISTRY}/releases/download/"
 ICONS = ("chart", "users", "shield", "swords", "activity", "x", "grid", "layers", "sliders",
          "plug", "download", "columns", "plus")
-BASIC = ("fight", "squad")
-DEEPER = ("world", "position", "enemies", "textures", "combat", "logs", "build")
+BASIC = ("fight", "squad", "game")
+DEEPER = ("world", "position", "enemies", "textures", "combat", "logs", "build", "gw2api")
 PRIVILEGED = ("outline",)
 # Deeper permissions no axidps release has an API for yet. A manifest may name them, but no
 # entry may list them in `elevated` and no approval or pass may grant them: a grant would
 # unlock nothing, and the API that ships later is what the review has to judge.
 RESERVED = ()
+MAX_HOTKEYS = 8
+MAX_CHANNELS = 8
+# The GW2 API's permissions, the ones a manifest's `gw2api` may list.
+GW2API_SCOPES = ("account", "builds", "characters", "guilds", "inventories", "progression", "pvp",
+                 "tradingpost", "unlocks", "wallet", "wvw")
 U64_MAX = 2**64 - 1
 
 _SPKI = bytes.fromhex("302a300506032b6570032100")
@@ -476,6 +481,25 @@ def manifest_problems(data, files):
                 if any(y["id"] == win["id"] for y in windows):
                     out.append(f'windows[{i}].id: "{win["id"]}" is used twice')
                 windows.append(win)
+    hotkeys = _hotkeys(o, out)
+    gw2api = _str_list(o, "gw2api", out)
+    for g in gw2api:
+        if g not in GW2API_SCOPES:
+            out.append(f'gw2api: "{g}" is not a GW2 API permission (one of {", ".join(GW2API_SCOPES)})')
+    wants_api = "gw2api" in permissions
+    if wants_api and not gw2api:
+        out.append('gw2api: the gw2api permission needs the list of GW2 API permissions it uses, '
+                   'like ["account"]')
+    if not wants_api and gw2api:
+        out.append("gw2api: listed without the gw2api permission")
+    channels = _str_list(o, "channels", out)
+    if len(channels) > MAX_CHANNELS:
+        out.append(f"channels: {len(channels)} given, at most {MAX_CHANNELS}")
+    for i, c in enumerate(channels):
+        if not valid_id(c):
+            out.append(f'channels: "{c}" must be 3-48 characters of a-z 0-9 . -')
+        elif c in channels[:i]:
+            out.append(f'channels: "{c}" is listed twice')
     if any(p == "_sdk" or p.startswith("_sdk/") for p in files):
         out.append('folder: a top-level "_sdk" folder is not allowed (the host serves /_sdk/)')
     if newer_api and out:
@@ -491,7 +515,117 @@ def manifest_problems(data, files):
     if out:
         return None, out
     return {"id": mid, "name": name, "version": version, "author": author, "api": api,
-            "permissions": permissions, "network": network, "windows": windows}, []
+            "permissions": permissions, "network": network, "windows": windows,
+            "hotkeys": hotkeys, "channels": channels, "gw2api": gw2api}, []
+
+
+def _hotkeys(o, out):
+    """manifest.rs `parse_hotkeys`: the optional `hotkeys` list."""
+    a = o.get("hotkeys")
+    if "hotkeys" not in o:
+        return []
+    if not isinstance(a, list):
+        out.append("hotkeys: must be a list")
+        return []
+    if len(a) > MAX_HOTKEYS:
+        out.append(f"hotkeys: {len(a)} given, at most {MAX_HOTKEYS}")
+    hotkeys = []
+    for i, h in enumerate(a):
+        ctx = f"hotkeys[{i}]."
+        if not isinstance(h, dict):
+            out.append(f"hotkeys[{i}]: must be an object")
+            continue
+        hid = _str_field(h, "id", ctx, out)
+        if hid is not None and (not _valid_window_id(hid) or len(hid) > 32):
+            out.append(f'{ctx}id: "{hid}" must be 1-32 characters of a-z 0-9 -')
+        name = _str_field(h, "name", ctx, out)
+        if name is not None and len(name) > 60:
+            out.append(f"{ctx}name: at most 60 characters")
+        default = h.get("default")
+        if isinstance(default, str):
+            w = hotkey_parse(default)
+            if w is None:
+                out.append(f'{ctx}default: "{default}" is not a key axidps knows (like '
+                           "Ctrl+Shift+K or F7; Alt+Shift+M, H and L are axidps's)")
+                default = None
+            else:
+                default = hotkey_name(w)
+        elif default is not None:
+            out.append(f"{ctx}default: must be a string")
+            default = None
+        if hid is not None and name is not None:
+            if any(x["id"] == hid for x in hotkeys):
+                out.append(f'{ctx}id: "{hid}" is used twice')
+            hotkeys.append({"id": hid, "name": name, "default": default})
+    return hotkeys
+
+
+# ---------------------------------------------------------------- hotkey names (hotkey.rs)
+
+HOTKEY_CTRL = 1 << 8
+HOTKEY_SHIFT = 1 << 9
+HOTKEY_ALT = 1 << 10
+# hotkey.rs `KEYS`: named keys and their virtual-key codes. Letters and digits are in _vk.
+_KEYS = (("Insert", 0x2D), ("Delete", 0x2E), ("Home", 0x24), ("End", 0x23), ("PageUp", 0x21),
+         ("PageDown", 0x22), ("Up", 0x26), ("Down", 0x28), ("Left", 0x25), ("Right", 0x27),
+         ("Space", 0x20), ("Backspace", 0x08), ("Tab", 0x09), ("Enter", 0x0D), ("Pause", 0x13),
+         ("-", 0xBD), ("=", 0xBB), ("[", 0xDB), ("]", 0xDD), ("\\", 0xDC), (";", 0xBA),
+         ("'", 0xDE), (",", 0xBC), (".", 0xBE), ("/", 0xBF), ("`", 0xC0))
+
+
+def _vk(key):
+    if re.fullmatch(r"[A-Z0-9]", key, re.ASCII):
+        return ord(key)
+    m = re.fullmatch(r"F([1-9][0-9]*)", key, re.ASCII)
+    if m and 1 <= int(m[1]) <= 24:
+        return 0x70 + int(m[1]) - 1
+    m = re.fullmatch(r"Num([0-9])", key, re.ASCII)
+    if m:
+        return 0x60 + int(m[1])
+    return next((v for n, v in _KEYS if n == key), None)
+
+
+def _key_name(vk):
+    if 0x30 <= vk <= 0x39 or 0x41 <= vk <= 0x5A:
+        return chr(vk)
+    if 0x70 <= vk <= 0x87:
+        return f"F{vk - 0x70 + 1}"
+    if 0x60 <= vk <= 0x69:
+        return f"Num{vk - 0x60}"
+    return next((n for n, v in _KEYS if v == vk), None)
+
+
+def hotkey_reserved(w):
+    """axidps's own keys: Alt+Shift+M (the hub), H (hide) and L (move windows)."""
+    return (w & (HOTKEY_CTRL | HOTKEY_SHIFT | HOTKEY_ALT) == HOTKEY_SHIFT | HOTKEY_ALT
+            and w & 0xFF in (0x4D, 0x48, 0x4C))
+
+
+def hotkey_parse(name):
+    """hotkey.rs `parse`: modifiers (Ctrl, Shift, Alt) in any order, then one key. None for
+    anything else and for axidps's own keys."""
+    *mods, key = name.split("+")
+    w = _vk(key)
+    if w is None:
+        return None
+    bits = {"Ctrl": HOTKEY_CTRL, "Shift": HOTKEY_SHIFT, "Alt": HOTKEY_ALT}
+    for m in mods:
+        bit = bits.get(m)
+        if bit is None or w & bit:
+            return None
+        w |= bit
+    return None if hotkey_reserved(w) else w
+
+
+def hotkey_name(w):
+    """hotkey.rs `name`: modifiers in the order Ctrl, Shift, Alt, then the key."""
+    if w & ~(0xFF | HOTKEY_CTRL | HOTKEY_SHIFT | HOTKEY_ALT) or hotkey_reserved(w):
+        return None
+    key = _key_name(w & 0xFF)
+    if key is None:
+        return None
+    return "".join(m for bit, m in ((HOTKEY_CTRL, "Ctrl+"), (HOTKEY_SHIFT, "Shift+"),
+                                    (HOTKEY_ALT, "Alt+")) if w & bit) + key
 
 
 def _window(w, i, out):

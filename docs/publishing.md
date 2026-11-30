@@ -49,7 +49,7 @@ Add `plugins/<id>.json`, with the file name matching the id:
 
 CI downloads each new version's zip and checks it the way an install would. It comments the
 tree hash, the SHA-256, the permissions and the network hosts. A pull request that asks only
-for basic permissions (`fight`), doesn't ask for verification and passes every check is merged
+for basic permissions (`fight`, `squad`, `game`), doesn't ask for verification and passes every check is merged
 automatically.
 
 Once merged, the registry mirrors the zip to its own release `<id>@<version>`, so installs keep
@@ -75,8 +75,10 @@ with a pull request as in step 3. Set `"auto": false` in your entry to turn this
 Set `"verify": true` to ask for verification. The owner reviews the package against
 [the checklist](verification.md). A verified version gets the Verified badge.
 
-The deeper permissions are `world`, `position`, `enemies`, `textures`, `combat`, `logs` and
-`build`. A version
+The deeper permissions are `world`, `position`, `enemies`, `textures`, `combat`, `logs`,
+`build` and `gw2api`. `gw2api` hands the plugin GW2 API subtokens for the player's account,
+limited to the GW2 API permissions the manifest's `gw2api` field lists (like
+`"gw2api": ["account", "wallet"]`); list only the ones the plugin uses. A version
 that asks for any of them can still be listed, but it won't load until the owner approves it.
 The owner can approve one version (it gets Verified), or give the plugin a **standing
 approval** for those permissions. With a standing approval, every later version that asks for

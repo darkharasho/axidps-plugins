@@ -349,6 +349,108 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(lib.deeper(["fight", "world", "textures", "nope"]), ["world", "textures"])
         self.assertEqual(lib.deeper(["fight", "build", "squad"]), ["build"])
 
+    def manifest(self, edit):
+        m = json.loads(json.dumps(MANIFEST))
+        edit(m)
+        return lib.manifest_problems(json.dumps(m).encode(), {"card.html": b"x"})
+
+    def test_game_is_basic(self):
+        self.assertIn("game", lib.BASIC)
+        m, problems = self.manifest(lambda m: m.update(permissions=["game"]))
+        self.assertEqual(problems, [])
+        self.assertEqual(lib.deeper(m["permissions"]), [])
+
+    def test_reads_gw2api(self):
+        m, problems = self.manifest(lambda m: m.update(permissions=["gw2api"],
+                                                       gw2api=["account", "wallet"]))
+        self.assertEqual(problems, [])
+        self.assertEqual(m["gw2api"], ["account", "wallet"])
+        self.assertEqual(lib.deeper(m["permissions"]), ["gw2api"])
+        for perms, scopes, want in [
+            (["gw2api"], [], 'gw2api: the gw2api permission needs the list of GW2 API '
+                             'permissions it uses, like ["account"]'),
+            (["gw2api"], ["everything"], 'gw2api: "everything" is not a GW2 API permission (one '
+                                         "of account, builds, characters, guilds, inventories, "
+                                         "progression, pvp, tradingpost, unlocks, wallet, wvw)"),
+            (["fight"], ["account"], "gw2api: listed without the gw2api permission"),
+        ]:
+            self.assertEqual(self.problems(lambda m: m.update(permissions=perms, gw2api=scopes)),
+                             [want], (perms, scopes))
+        self.assertEqual(self.problems(lambda m: m.update(permissions=["gw2api"])),
+                         ['gw2api: the gw2api permission needs the list of GW2 API permissions '
+                          'it uses, like ["account"]'])
+
+    def test_reads_channels(self):
+        m, problems = self.manifest(lambda m: m.update(channels=["raid.timers", "tags"]))
+        self.assertEqual(problems, [])
+        self.assertEqual(m["channels"], ["raid.timers", "tags"])
+        self.assertEqual(self.manifest(lambda m: None)[0]["channels"], [])
+        for bad, want in [
+            ("x", "channels: must be a list"),
+            (["ab"], 'channels: "ab" must be 3-48 characters of a-z 0-9 . -'),
+            (["Caps"], 'channels: "Caps" must be 3-48 characters of a-z 0-9 . -'),
+            (["dup", "dup"], 'channels: "dup" is listed twice'),
+            ([f"chan{i}" for i in range(9)], "channels: 9 given, at most 8"),
+        ]:
+            self.assertEqual(self.problems(lambda m: m.update(channels=bad)), [want], bad)
+
+    def test_reads_hotkeys(self):
+        m, problems = self.manifest(lambda m: m.update(hotkeys=[
+            {"id": "toggle", "name": "Show or hide", "default": "Shift+Ctrl+K"},
+            {"id": "reset", "name": "Reset"},
+            {"id": "clear", "name": "Clear", "default": None},
+        ]))
+        self.assertEqual(problems, [])
+        self.assertEqual(m["hotkeys"][0], {"id": "toggle", "name": "Show or hide",
+                                           "default": "Ctrl+Shift+K"},
+                         "the name as axidps writes it")
+        self.assertIsNone(m["hotkeys"][1]["default"])
+        self.assertIsNone(m["hotkeys"][2]["default"])
+        self.assertEqual(self.manifest(lambda m: None)[0]["hotkeys"], [])
+        for bad, want in [
+            ("x", "hotkeys: must be a list"),
+            ([{"id": "a", "name": "n", "default": "Alt+Shift+M"}],
+             'hotkeys[0].default: "Alt+Shift+M" is not a key axidps knows (like Ctrl+Shift+K or '
+             "F7; Alt+Shift+M, H and L are axidps's)"),
+            ([{"id": "a", "name": "n", "default": "Hyper+K"}],
+             'hotkeys[0].default: "Hyper+K" is not a key axidps knows (like Ctrl+Shift+K or '
+             "F7; Alt+Shift+M, H and L are axidps's)"),
+            ([{"id": "a", "name": "n", "default": 7}], "hotkeys[0].default: must be a string"),
+            ([{"id": "A", "name": "n"}], 'hotkeys[0].id: "A" must be 1-32 characters of a-z 0-9 -'),
+            ([{"id": "a" * 33, "name": "n"}],
+             f'hotkeys[0].id: "{"a" * 33}" must be 1-32 characters of a-z 0-9 -'),
+            ([{"id": "a", "name": "n" * 61}], "hotkeys[0].name: at most 60 characters"),
+            ([{"id": "a"}], "hotkeys[0].name: missing"),
+            (["a"], "hotkeys[0]: must be an object"),
+            ([{"id": "a", "name": "n"}, {"id": "a", "name": "m"}], 'hotkeys[1].id: "a" is used twice'),
+            ([{"id": f"k{i}", "name": "n"} for i in range(9)], "hotkeys: 9 given, at most 8"),
+        ]:
+            self.assertEqual(self.problems(lambda m: m.update(hotkeys=bad)), [want], bad)
+        self.assertEqual(self.problems(lambda m: m.update(hotkeys=[{"id": "a" * 32, "name": "n" * 60}])),
+                         [])
+
+
+class HotkeyTests(unittest.TestCase):
+    def test_names_round_trip(self):
+        for n in ["K", "Ctrl+Shift+K", "F7", "F24", "Alt+Num4", "Ctrl+Alt+Delete", "Shift+`", "9",
+                  "Ctrl+[", "Space"]:
+            w = lib.hotkey_parse(n)
+            self.assertIsNotNone(w, n)
+            self.assertEqual(lib.hotkey_name(w), n)
+        self.assertEqual(lib.hotkey_parse("Shift+Ctrl+K"), lib.hotkey_parse("Ctrl+Shift+K"))
+        self.assertEqual(lib.hotkey_name(lib.hotkey_parse("Shift+Ctrl+K")), "Ctrl+Shift+K")
+        self.assertEqual(lib.hotkey_parse("Ctrl+K"), lib.HOTKEY_CTRL | 0x4B)
+
+    def test_rejects_the_rest(self):
+        for n in ["", "k", "Ctrl", "Ctrl+", "Ctrl+Ctrl+K", "Win+K", "F0", "F25", "F07", "Num10",
+                  "Escape", "Alt+Shift+M", "Shift+Alt+H", "Alt+Shift+L", "KK", "Ctrl+K+J"]:
+            self.assertIsNone(lib.hotkey_parse(n), n)
+        self.assertIsNotNone(lib.hotkey_parse("Ctrl+Alt+Shift+M"),
+                             "only Alt+Shift+M itself is axidps's")
+        self.assertIsNone(lib.hotkey_name(0))
+        self.assertIsNone(lib.hotkey_name(lib.HOTKEY_SHIFT | lib.HOTKEY_ALT | 0x4D))
+        self.assertIsNone(lib.hotkey_name(1 << 20 | 0x4B))
+
 
 class EntryTests(unittest.TestCase):
     def test_good_entry(self):
