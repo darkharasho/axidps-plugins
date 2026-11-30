@@ -326,6 +326,10 @@ class ManifestTests(unittest.TestCase):
             lambda m: m["windows"][0].update(id="Card"),
             lambda m: m["windows"][0].update(open="yes"),
             lambda m: m["windows"][0].update(place="top"),
+            lambda m: m["windows"][0].update(popup=1),
+            lambda m: m["windows"][0].update(popup=True, **{"in": "hub"}),
+            lambda m: m.update(windows=[dict(MANIFEST["windows"][0], popup=True),
+                                        dict(MANIFEST["windows"][0], id="two", popup=True)]),
         ]
         for i, edit in enumerate(bad):
             self.assertTrue(self.problems(edit), i)
@@ -335,6 +339,7 @@ class ManifestTests(unittest.TestCase):
             lambda m: m.update(version="1.0.0-beta.1+build.5"),
             lambda m: m["windows"][0].update(icon="unknown-icon", place="below-meter", open=True),
             lambda m: m["windows"][0].update(entry="card%2Ehtml"),
+            lambda m: m["windows"][0].update(popup=True),
         ]
         for i, edit in enumerate(ok):
             self.assertEqual(self.problems(edit), [], i)

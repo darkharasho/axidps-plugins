@@ -481,6 +481,8 @@ def manifest_problems(data, files):
                 if any(y["id"] == win["id"] for y in windows):
                     out.append(f'windows[{i}].id: "{win["id"]}" is used twice')
                 windows.append(win)
+        if sum(1 for y in windows if y["popup"]) > 1:
+            out.append("windows: at most one pop-up window")
     hotkeys = _hotkeys(o, out)
     gw2api = _str_list(o, "gw2api", out)
     for g in gw2api:
@@ -650,9 +652,13 @@ def _window(w, i, out):
         out.append(f"{ctx}open: must be true or false")
     if "place" in w and w["place"] not in ("beside-meter", "below-meter"):
         out.append(f'{ctx}place: must be "beside-meter" or "below-meter"')
+    if "popup" in w and not isinstance(w["popup"], bool):
+        out.append(f"{ctx}popup: must be true or false")
+    elif w.get("popup") is True and w.get("in") == "hub":
+        out.append(f"{ctx}popup: a hub page can't be a pop-up")
     if len(out) != before:
         return None
-    return {"id": wid, "title": title, "entry": entry, "icon": icon}
+    return {"id": wid, "title": title, "entry": entry, "icon": icon, "popup": w.get("popup") is True}
 
 
 # ---------------------------------------------------------------- registry entries
