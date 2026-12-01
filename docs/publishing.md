@@ -117,6 +117,8 @@ The owner can approve one version (it gets Verified), or give the plugin a **sta
 approval** for those permissions. With a standing approval, every later version that asks for
 no more loads with them as soon as it is listed. The store shows it as **Permissions approved**
 rather than Verified, because nobody read that version's code.
+A version that asks for a new GW2 API permission in `gw2api` (or a new permission or network
+host) isn't listed by itself: it needs a pull request the owner merges.
 A new standing approval replaces the old one and revokes it, so a narrower grant takes effect
 everywhere.
 
