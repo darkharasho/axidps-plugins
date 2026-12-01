@@ -107,10 +107,12 @@ def discover(entry, releases):
 
 
 def widened(new, last):
-    """What manifest `new` asks for that `last` didn't: permissions, then `network <host>`."""
+    """What manifest `new` asks for that `last` didn't: permissions, then `network <host>`, then
+    `gw2api <scope>` (a standing approval covers the permission, not new API key scopes)."""
     perms = [p for p in new.get("permissions") or [] if p not in (last.get("permissions") or [])]
     hosts = [f"network {h}" for h in new.get("network") or [] if h not in (last.get("network") or [])]
-    return perms + hosts
+    scopes = [f"gw2api {g}" for g in new.get("gw2api") or [] if g not in (last.get("gw2api") or [])]
+    return perms + hosts + scopes
 
 
 def auto_merge(plugins_only, problems, deeper, verify, setting):
@@ -299,7 +301,8 @@ def check_version(env, entry, v):
         return r
     m = res["manifest"] or {}
     r.update(tree=res["tree"], sha256=res["sha256"], problems=res["problems"],
-             permissions=m.get("permissions"), network=m.get("network"), deeper=res["deeper"],
+             permissions=m.get("permissions"), network=m.get("network"), gw2api=m.get("gw2api"),
+             deeper=res["deeper"],
              approved=os.path.isfile(f"approvals/{entry['id']}/{v['version']}.json"))
     return r
 
