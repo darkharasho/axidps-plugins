@@ -451,6 +451,12 @@ class AutoReleaseTests(unittest.TestCase):
         new = {"permissions": ["fight", "world"], "network": ["api.example.com", "dps.report"]}
         self.assertEqual(pr_check.widened(new, last), ["world", "network dps.report"])
 
+    def test_widened_reports_new_gw2api_scope(self):
+        last = {"permissions": ["gw2api"], "network": [], "gw2api": ["account"]}
+        new = {"permissions": ["gw2api"], "network": [], "gw2api": ["account", "wallet"]}
+        self.assertEqual(pr_check.widened(new, last), ["gw2api wallet"])
+        self.assertEqual(pr_check.widened(last, new), [], "fewer scopes is within")
+
     def test_widened_empty_when_within(self):
         last = {"permissions": ["fight", "world"], "network": ["api.example.com"]}
         self.assertEqual(pr_check.widened({"permissions": ["fight"], "network": []}, last), [])
