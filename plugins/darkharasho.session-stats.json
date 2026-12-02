@@ -3,7 +3,7 @@
   "owner": "darkharasho",
   "maintainers": [],
   "repo": "darkharasho/axidps-session-stats",
-  "description": "Your kills, deaths, downs and damage added up over the session, the running fight included, with K/D and damage ratio.",
+  "description": "Your WvW kills, deaths, KDR and rank as this session | lifetime, from the GW2 API, with your kills and deaths counted live between API reads.",
   "icon": "activity",
   "thumbnail": "media/thumb.png",
   "screenshots": [
@@ -19,8 +19,15 @@
       "version": "0.1.1",
       "tag": "v0.1.1",
       "asset": "session-stats.zip"
+    },
+    {
+      "version": "0.2.0",
+      "tag": "v0.2.0",
+      "asset": "session-stats.zip"
     }
   ],
-  "elevated": [],
-  "verify": false
+  "elevated": [
+    "gw2api"
+  ],
+  "verify": true
 }
