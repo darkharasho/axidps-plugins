@@ -9,10 +9,12 @@ only if all of these hold:
 - [ ] **Every network domain explained.** Each host in `network` is listed in the README with
       what the plugin sends there and gets back.
 - [ ] **Every deeper permission explained.** Each of `world`, `position`, `enemies`, `textures`,
-      `combat`, `logs`, `build` or `gw2api` the manifest asks for is explained in the README, with what it does in game.
+      `combat`, `logs`, `build`, `gw2api` or `files` the manifest asks for is explained in the README, with what it does in game.
 - [ ] **GW2 API scopes match.** With `gw2api`, each GW2 API permission in the manifest's
       `gw2api` list is one the plugin uses, and the README says what it reads with it. Nothing
       broader than the plugin needs (no `wallet` or `inventories` for a raid timer).
+- [ ] **Files match the README.** With `files`, the README says what the plugin downloads, from which
+      hosts, and what it keeps; every `network` host a download uses (redirects too) is listed.
 - [ ] **What leaves the machine.** With `position`, `combat`, `logs`, `build` or `gw2api`, nothing derived from
       them is sent to a `network` host unless the README says so. A `logs` uploader names the
       site it uploads to and says whether it uploads every log or only ones the player picks.

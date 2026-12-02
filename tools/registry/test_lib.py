@@ -353,6 +353,7 @@ class ManifestTests(unittest.TestCase):
     def test_deeper(self):
         self.assertEqual(lib.deeper(["fight", "world", "textures", "nope"]), ["world", "textures"])
         self.assertEqual(lib.deeper(["fight", "build", "squad"]), ["build"])
+        self.assertEqual(lib.deeper(["fight", "files"]), ["files"])
 
     def manifest(self, edit):
         m = json.loads(json.dumps(MANIFEST))
