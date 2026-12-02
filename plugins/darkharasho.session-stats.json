@@ -5,7 +5,22 @@
   "repo": "darkharasho/axidps-session-stats",
   "description": "Your kills, deaths, downs and damage added up over the session, the running fight included, with K/D and damage ratio.",
   "icon": "activity",
-  "versions": [{"version": "0.1.0", "tag": "v0.1.0", "asset": "session-stats.zip"}],
+  "thumbnail": "media/thumb.png",
+  "screenshots": [
+    "media/window.png"
+  ],
+  "versions": [
+    {
+      "version": "0.1.0",
+      "tag": "v0.1.0",
+      "asset": "session-stats.zip"
+    },
+    {
+      "version": "0.1.1",
+      "tag": "v0.1.1",
+      "asset": "session-stats.zip"
+    }
+  ],
   "elevated": [],
   "verify": false
 }
