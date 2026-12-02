@@ -27,7 +27,7 @@ REGISTRY = "darkharasho/axidps-plugins"
 PACKAGE_PREFIX = f"https://github.com/{REGISTRY}/releases/download/"
 ICONS = ("chart", "users", "shield", "swords", "activity", "x", "grid", "layers", "sliders",
          "plug", "download", "columns", "plus")
-BASIC = ("fight", "squad", "game")
+BASIC = ("fight", "squad", "game", "wvw")
 DEEPER = ("world", "position", "enemies", "textures", "combat", "logs", "build", "gw2api", "files")
 PRIVILEGED = ("outline",)
 # Deeper permissions no axidps release has an API for yet. A manifest may name them, but no

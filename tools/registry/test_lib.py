@@ -362,6 +362,7 @@ class ManifestTests(unittest.TestCase):
 
     def test_game_is_basic(self):
         self.assertIn("game", lib.BASIC)
+        self.assertIn("wvw", lib.BASIC)
         m, problems = self.manifest(lambda m: m.update(permissions=["game"]))
         self.assertEqual(problems, [])
         self.assertEqual(lib.deeper(m["permissions"]), [])
