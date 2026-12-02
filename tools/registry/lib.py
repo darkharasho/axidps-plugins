@@ -28,6 +28,8 @@ PACKAGE_PREFIX = f"https://github.com/{REGISTRY}/releases/download/"
 ICONS = ("chart", "users", "shield", "swords", "activity", "x", "grid", "layers", "sliders",
          "plug", "download", "columns", "plus")
 BASIC = ("fight", "squad", "game", "wvw")
+# gw2api is basic in axidps 1.0.25 and later, but stays here while clients up to 1.0.24 are around:
+# they load a gw2api plugin only with an approval for it. Granting it is harmless to newer ones.
 DEEPER = ("world", "position", "enemies", "textures", "combat", "logs", "build", "gw2api", "files")
 PRIVILEGED = ("outline",)
 # Deeper permissions no axidps release has an API for yet. A manifest may name them, but no
