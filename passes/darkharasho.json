@@ -11,10 +11,11 @@
     "combat",
     "logs",
     "build",
-    "gw2api"
+    "gw2api",
+    "files"
   ],
   "expires": "2027-03-02",
   "key": "LPiibYhpKcCYH9jh91dO6mq55W9GNqmG6lt9B6Aoqes=",
   "approver": "d849ed794bf2c1af",
-  "sig": "DsSdtk7TAStAiEUIllgW/Qi6/s7oF4REVJXD3ZuJET3Mxx0TZxiPpg5LX70gRhWu5Aip4N/70WA8Otc5xM9BAw=="
+  "sig": "2sEFLXi1VZzhBzLf5QJBt9oe803yzzwEfV2jldBG82zKMx5erJ9IsqZEzMi1EmZFCYxF532eS8033OlxVKifCw=="
 }
