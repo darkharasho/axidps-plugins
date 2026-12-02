@@ -1,0 +1,14 @@
+{
+  "login": "darkredbeard",
+  "ids": [
+    "darkredbeard.*"
+  ],
+  "grant": [
+    "combat",
+    "position"
+  ],
+  "expires": "2027-03-02",
+  "key": "raND+k71wP31cwtKz9NaZthGQ/QvuZ5O/zaj15JofGM=",
+  "approver": "d849ed794bf2c1af",
+  "sig": "Mr4WjnMnUbqQOPKSljuQIV+DfqpehIrbfCLk5m7nKFXoPvGS2Q8OV6BGxQl6SSrXzHOednAT3yzQ48LwXlDrCg=="
+}
