@@ -1,0 +1,16 @@
+{
+  "id": "darkharasho.markers",
+  "version": "0.1.0",
+  "tree": "0dcc8adf6544d71a9ad1fe4ffc23f8341fcf890093555bad201c7d58900b14a3",
+  "verified": true,
+  "grant": [
+    "world",
+    "position",
+    "build",
+    "gw2api",
+    "files"
+  ],
+  "signed": "2026-12-02",
+  "approver": "d849ed794bf2c1af",
+  "sig": "2+EWsgl1rpKarvr4SuKs3nyaYtdd/AEGlpfd3DUDLBNR3BC1hlWEjq5vuiVV5k9qesevVRRaWSXeUytSgCTWBA=="
+}
