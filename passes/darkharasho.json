@@ -1,0 +1,20 @@
+{
+  "login": "darkharasho",
+  "ids": [
+    "darkharasho.*"
+  ],
+  "grant": [
+    "world",
+    "position",
+    "enemies",
+    "textures",
+    "combat",
+    "logs",
+    "build",
+    "gw2api"
+  ],
+  "expires": "2027-03-02",
+  "key": "LPiibYhpKcCYH9jh91dO6mq55W9GNqmG6lt9B6Aoqes=",
+  "approver": "d849ed794bf2c1af",
+  "sig": "DsSdtk7TAStAiEUIllgW/Qi6/s7oF4REVJXD3ZuJET3Mxx0TZxiPpg5LX70gRhWu5Aip4N/70WA8Otc5xM9BAw=="
+}
