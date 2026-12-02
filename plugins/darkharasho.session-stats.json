@@ -3,7 +3,7 @@
   "owner": "darkharasho",
   "maintainers": [],
   "repo": "darkharasho/axidps-session-stats",
-  "description": "Your WvW kills, deaths, KDR and rank as this session | lifetime, from the GW2 API, with your kills and deaths counted live between API reads.",
+  "description": "Your WvW, PvP and wallet stats as this session | lifetime, from the GW2 API: pick the rows you want (kills, deaths, KDR, ranks, wins, gold, karma and more), with kills and deaths counted live between API reads.",
   "icon": "activity",
   "thumbnail": "media/thumb.png",
   "screenshots": [
@@ -23,6 +23,11 @@
     {
       "version": "0.2.0",
       "tag": "v0.2.0",
+      "asset": "session-stats.zip"
+    },
+    {
+      "version": "0.3.0",
+      "tag": "v0.3.0",
       "asset": "session-stats.zip"
     }
   ],
