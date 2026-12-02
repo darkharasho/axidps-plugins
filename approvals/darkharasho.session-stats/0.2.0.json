@@ -1,0 +1,12 @@
+{
+  "id": "darkharasho.session-stats",
+  "version": "0.2.0",
+  "tree": "818949a4ac9161c6b25553f5ca9eefaacd1304aa7c2febff7963e730284f2371",
+  "verified": true,
+  "grant": [
+    "gw2api"
+  ],
+  "signed": "2026-12-02",
+  "approver": "d849ed794bf2c1af",
+  "sig": "SdL50i5rbYzUqgXv9jfd6ZmbD1LYOZ27TdpqcehczxeuX0vCXU7lCOoEzzg+YaCT18cYMA5y7JobCSDEZuwlBQ=="
+}
