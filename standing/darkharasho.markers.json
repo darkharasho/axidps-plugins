@@ -1,0 +1,13 @@
+{
+  "id": "darkharasho.markers",
+  "grant": [
+    "build",
+    "files",
+    "gw2api",
+    "position",
+    "world"
+  ],
+  "signed": "2026-12-03",
+  "approver": "d849ed794bf2c1af",
+  "sig": "EfAy0IMq4wL9JCvqGU94PvrM7jep2J4xGH7OL4QnZHsiVMzIqhMndQW7vTk+NMw436Ml5/xsP7gQyxCaUq1uCA=="
+}
