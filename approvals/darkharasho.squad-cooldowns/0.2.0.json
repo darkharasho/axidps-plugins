@@ -1,0 +1,12 @@
+{
+  "id": "darkharasho.squad-cooldowns",
+  "version": "0.2.0",
+  "tree": "8e3f5e5282f5897de1629dcaba864bf13ff8bf806d1383076ce6ea2ce07934b7",
+  "verified": true,
+  "grant": [
+    "combat"
+  ],
+  "signed": "2026-12-03",
+  "approver": "d849ed794bf2c1af",
+  "sig": "b3Ot3Y4V/KkMZGpvhVTW8c8m/2IuniszWPxWwb2pDHw/ffgo/wSw7s7Y0hEGcIH6WKgi5Iq/H8ZYPl1e/lQjAA=="
+}
