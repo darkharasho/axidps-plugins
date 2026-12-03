@@ -1,0 +1,12 @@
+{
+  "id": "darkredbeard.boon-tracker",
+  "version": "1.0.1",
+  "tree": "16b1ef4b7da50076fd88e4bfe96bc352d9d91a0d58ccd1da7d72cb2773e4e83b",
+  "verified": true,
+  "grant": [
+    "combat"
+  ],
+  "signed": "2026-12-03",
+  "approver": "d849ed794bf2c1af",
+  "sig": "m7tmK2HKM2TcnkDPaDs/ZH+q29KTrosGBEDAj85+rynQ5E9oAg/FhDwEnGg0Z0PkvEdWxPgKd4HkMyRry6RmCA=="
+}
