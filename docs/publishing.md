@@ -116,9 +116,9 @@ downloads from its `network` hosts and what the player picks. `gw2api` hands the
 limited to the GW2 API permissions the manifest's `gw2api` field lists (like
 `"gw2api": ["account", "wallet"]`); list only the ones the plugin uses. A version
 that asks for any of them can still be listed, but it won't load until the owner approves it.
-The owner can approve one version (it gets Verified), or give the plugin a **standing
-approval** for those permissions. With a standing approval, every later version that asks for
-no more loads with them as soon as it is listed. The store shows it as **Permissions approved**
+When the owner approves a version (it gets Verified), the plugin also gets a **standing
+approval** for those permissions. Every later version that asks for no more loads with them as
+soon as it is listed; only a version that asks for more needs a new review. The store shows it as **Permissions approved**
 rather than Verified, because nobody read that version's code.
 A version that asks for a new GW2 API permission in `gw2api` (or a new permission or network
 host) isn't listed by itself: it needs a pull request the owner merges.

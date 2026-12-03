@@ -116,6 +116,19 @@ def standing_files(pid, body, old, revoked):
     return files
 
 
+def standing_with_approval(pid, grant, old, revoked, today):
+    """The standing files a version approval brings along (see standing_files), so later versions
+    that ask for no more need no review of their own: {} when there's no deeper permission to
+    grant, or `old`, a signed standing approval, already covers `grant`. Else a standing approval
+    for `grant` plus what `old` granted."""
+    if not grant:
+        return {}
+    had = set(old.get("grant") or []) if old and isinstance(old.get("sig"), str) else set()
+    if set(grant) <= had:
+        return {}
+    return standing_files(pid, standing_body(pid, sorted(had | set(grant)), today), old, revoked)
+
+
 def revoke_body(revoked, what, fields, reason):
     """The next revoked.json body (unsigned, seq + 1) with one more `what` entry."""
     if not reason or not all(" " <= c <= "~" for c in reason):
@@ -284,20 +297,24 @@ def _run(fn, argv):
 
 def approve_args(argv):
     ap = argparse.ArgumentParser(
-        prog="approve", description="Sign an approval for one version, or with --standing for "
-                                    "every version that asks for nothing beyond --grant.")
+        prog="approve", description="Sign an approval for one version. It also signs a standing "
+                                    "approval for its deeper permissions (unless one already covers "
+                                    "them or --no-standing), so later versions that ask for no more "
+                                    "load without their own review. --standing alone signs only that.")
     ap.add_argument("id")
     ap.add_argument("version", nargs="?")
     ap.add_argument("--standing", action="store_true",
                     help="approve the permissions for every version (no version argument)")
     ap.add_argument("--grant", default="", help="deeper permissions to allow, comma-separated (default: the entry's elevated)")
+    ap.add_argument("--no-standing", action="store_true",
+                    help="approve this version only; later versions each need their own approval")
     ap.add_argument("--no-verify", action="store_true",
                     help="approve without the Verified badge (no --grant)")
     ap.add_argument("--zip", help="check this local zip instead of downloading the package")
     a = ap.parse_args(argv)
     a.grant = [g for g in a.grant.split(",") if g]
-    if a.standing and (a.version or a.no_verify or a.zip):
-        ap.error("--standing takes no version, --no-verify or --zip")
+    if a.standing and (a.version or a.no_verify or a.zip or a.no_standing):
+        ap.error("--standing takes no version, --no-verify, --zip or --no-standing")
     if not a.standing and not a.version:
         ap.error("give a version, or --standing")
     if a.grant and a.no_verify:
@@ -329,9 +346,23 @@ def _approve(argv):
     summary = (f"{a.id} {a.version} from {source}\n  sha256 {sha}\n  tree   {tree}\n"
                f"  permissions: {', '.join(manifest['permissions']) or 'none'}\n"
                f"  network: {', '.join(manifest['network']) or 'none'}")
-    return _sign_and_publish("approval", body, f"approvals/{a.id}/{a.version}.json",
-                             f"approve/{a.id}-{a.version}", f"Approve {a.id} {a.version}",
-                             summary)
+    files = {f"approvals/{a.id}/{a.version}.json": ("approval", body)}
+    if not a.no_standing:
+        standing = standing_with_approval(a.id, body["grant"], _read_json(f"standing/{a.id}.json"),
+                                          _read_json("revoked.json") or {}, body["signed"])
+        if "revoked.json" in standing:
+            revoked = _read_json("revoked.json") or {}
+            keys = lib.load_approvers(os.path.join(ROOT, "keys", "approvers.txt"))
+            if "sig" in revoked and not lib.verify("revoked", revoked, keys):
+                raise Refused("the current revoked.json doesn't verify; fix that first")
+        if standing:
+            grant = standing[f"standing/{a.id}.json"][1]["grant"]
+            summary += (f"\n\nWith a standing approval: later versions that ask for no more than "
+                        f"{', '.join(grant)} load without their own review (Permissions approved)."
+                        + ("\nThe old standing approval is revoked in the same change."
+                           if "revoked.json" in standing else ""))
+            files.update(standing)
+    return _sign_many(files, f"approve/{a.id}-{a.version}", f"Approve {a.id} {a.version}", summary)
 
 
 def _pass(argv):

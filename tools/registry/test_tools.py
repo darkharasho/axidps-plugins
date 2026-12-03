@@ -396,6 +396,25 @@ class StandingOwnerTests(unittest.TestCase):
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
             owner.approve_args(["someone.card", "1.0.0", "--standing"])
 
+    def test_a_version_approval_brings_a_standing_one(self):
+        files = owner.standing_with_approval("someone.card", ["combat"], None, {}, TODAY)
+        self.assertEqual(files, {"standing/someone.card.json":
+                                 ("standing", {"id": "someone.card", "grant": ["combat"], "signed": TODAY})})
+        self.assertEqual(owner.standing_with_approval("someone.card", [], None, {}, TODAY), {},
+                         "nothing deeper, nothing to stand")
+        old = dict(lib.sign("standing", owner.standing_body("someone.card", ["combat", "world"], TODAY), SEED7))
+        self.assertEqual(owner.standing_with_approval("someone.card", ["combat"], old, {}, TODAY), {},
+                         "an old standing approval that covers it is kept")
+        wider = owner.standing_with_approval("someone.card", ["combat", "position"], old, {"seq": 0}, TODAY)
+        self.assertEqual(wider["standing/someone.card.json"][1]["grant"], ["combat", "position", "world"])
+        self.assertIn("revoked.json", wider, "the old one is revoked when replaced")
+
+    def test_approve_args_no_standing(self):
+        self.assertTrue(owner.approve_args(["someone.card", "1.0.0", "--no-standing"]).no_standing)
+        self.assertFalse(owner.approve_args(["someone.card", "1.0.0"]).no_standing)
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            owner.approve_args(["someone.card", "--standing", "--no-standing"])
+
     def test_replacing_a_standing_approval_revokes_the_old_one(self):
         new = owner.standing_body("someone.card", ["textures"], TODAY)
         old = lib.sign("standing", dict(new, grant=["textures", "world"]), SEED7)
