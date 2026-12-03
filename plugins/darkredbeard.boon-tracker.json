@@ -15,6 +15,11 @@
       "version": "1.0.0",
       "tag": "v1.0.0",
       "asset": "boon-tracker.zip"
+    },
+    {
+      "version": "1.0.1",
+      "tag": "v1.0.1",
+      "asset": "boon-tracker.zip"
     }
   ],
   "elevated": [
