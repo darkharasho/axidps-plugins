@@ -4,6 +4,7 @@
   "maintainers": [],
   "repo": "mutinylaboratories/axidps-boon-tracker",
   "description": "Your boons, big: each boon's icon with a countdown until your last stack runs out and your stack count, in one window you arrange. A speaker on each boon you choose says its name when it drops (\"Stability down\").",
+  "icon": "footprints",
   "screenshots": [
     "media/countdown.png",
     "media/track.png",
