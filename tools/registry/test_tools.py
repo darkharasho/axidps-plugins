@@ -638,6 +638,92 @@ class OwnerTests(unittest.TestCase):
         self.assertTrue(kw.get("capture_output"))
 
 
+TESTER_KEY = base64.b64encode(bytes([9] * 32)).decode()
+
+
+class TestersTests(unittest.TestCase):
+    def setUp(self):
+        self.r = Registry(self)
+        self.files = good_files()
+        v = lambda ver, **kw: dict({"version": ver, "tag": f"v{ver}", "asset": "card.zip"}, **kw)
+        self.v = v
+        self.r.entry(dict(ENTRY, versions=[v("1.0.0"), v("1.1.0-beta.1", preview=True)]))
+        self.r.package("someone.card", "1.0.0", self.files)
+        self.r.package("someone.card", "1.1.0-beta.1", good_files({"version": "1.1.0-beta.1"}))
+
+    def test_entry_fields(self):
+        e = dict(ENTRY, hidden=True, versions=[self.v("1.0.0", preview=True)])
+        self.assertEqual(lib.check_entry(e, "someone.card"), [])
+        self.assertTrue(lib.check_entry(dict(ENTRY, hidden="yes"), "someone.card"))
+        self.assertTrue(lib.check_entry(dict(ENTRY, versions=[self.v("1.0.0", preview=1)]), "someone.card"))
+        self.assertTrue(lib.check_entry(dict(ENTRY, versions=[self.v("1.0.0", beta=True)]), "someone.card"))
+
+    def test_testers_shape(self):
+        ok = {"testers": [{"login": "someone", "key": TESTER_KEY}]}
+        self.assertEqual(lib.testers_problems(ok), [])
+        for bad in ({}, {"testers": {}}, {"testers": [{"login": "someone"}]},
+                    {"testers": [{"login": "bad login", "key": TESTER_KEY}]},
+                    {"testers": [{"login": "someone", "key": "eA=="}]},
+                    {"testers": ok["testers"] * 2},
+                    {"testers": ok["testers"] + [{"login": "other", "key": TESTER_KEY}]},
+                    {"testers": [], "extra": 1}):
+            self.assertTrue(lib.testers_problems(bad), bad)
+
+    def test_index_placement(self):
+        index, _ = self.r.build()
+        [listing] = index["plugins"]
+        self.assertEqual([v["version"] for v in listing["versions"]], ["1.0.0"])
+        self.assertEqual([v["version"] for v in listing["preview_versions"]], ["1.1.0-beta.1"])
+        self.assertNotIn("preview", index)
+        self.assertNotIn("testers", index, "no testers.json, no key: the old bytes stay")
+        # Only previews: an empty `versions`, which old clients skip.
+        self.r.entry(dict(ENTRY, versions=[self.v("1.1.0-beta.1", preview=True)]))
+        [listing] = self.r.build()[0]["plugins"]
+        self.assertEqual(listing["versions"], [])
+        # Hidden: the whole listing in `preview`, every version together.
+        self.r.entry(dict(ENTRY, hidden=True, versions=[self.v("1.0.0"), self.v("1.1.0-beta.1", preview=True)]))
+        write(os.path.join(self.r.root, "testers.json"), {"testers": [{"login": "someone", "key": TESTER_KEY}]})
+        index, _ = self.r.build()
+        self.assertEqual(index["plugins"], [])
+        [listing] = index["preview"]
+        self.assertEqual([v["version"] for v in listing["versions"]], ["1.0.0", "1.1.0-beta.1"])
+        self.assertNotIn("preview_versions", listing)
+        self.assertEqual(index["testers"], [{"login": "someone", "key": TESTER_KEY}])
+        # A bad testers.json is left out with a warning.
+        write(os.path.join(self.r.root, "testers.json"), {"testers": [{"login": "someone"}]})
+        index, warnings = self.r.build()
+        self.assertNotIn("testers", index)
+        self.assertTrue(any("testers.json refused" in w for w in warnings), warnings)
+
+    def test_testers_edit(self):
+        one = owner.testers_edit(None, "add", "someone", TESTER_KEY)
+        self.assertEqual(one, {"testers": [{"login": "someone", "key": TESTER_KEY}]})
+        other = base64.b64encode(bytes([8] * 32)).decode()
+        rekeyed = owner.testers_edit(one, "add", "SomeOne", other)
+        self.assertEqual(rekeyed, {"testers": [{"login": "SomeOne", "key": other}]})
+        self.assertEqual(owner.testers_edit(one, "remove", "someone"), {"testers": []})
+        for args in ((one, "remove", "nobody"), (one, "add", "other", TESTER_KEY), (one, "add", "x y", other)):
+            with self.assertRaises(owner.Refused):
+                owner.testers_edit(*args)
+
+    def test_pr_rules(self):
+        self.assertEqual([f["filename"] for f in pr_check.classify(
+            [{"filename": "testers.json", "status": "modified"}])["testers"]], ["testers.json"])
+        ok = {"testers": [{"login": "someone", "key": TESTER_KEY}]}
+        self.assertEqual(pr_check.testers_change_problems("Owner", "owner", ok), [])
+        self.assertTrue(pr_check.testers_change_problems("someone", "owner", ok))
+        self.assertTrue(pr_check.testers_change_problems("owner", "owner", {"testers": [{}]}))
+        # Dropping `preview` releases a version; it isn't a change to a listed version.
+        old = dict(ENTRY, versions=[self.v("1.0.0", preview=True)])
+        self.assertEqual(pr_check.new_versions(old, dict(ENTRY, versions=[self.v("1.0.0")])), ([], []))
+        # A pre-release is only for a preview version or a hidden entry.
+        pre = {"prerelease": True}
+        self.assertTrue(pr_check.prerelease_problems(ENTRY, self.v("1.1.0-beta.1"), pre))
+        self.assertEqual(pr_check.prerelease_problems(ENTRY, self.v("1.1.0-beta.1", preview=True), pre), [])
+        self.assertEqual(pr_check.prerelease_problems(dict(ENTRY, hidden=True), self.v("0.1.0"), pre), [])
+        self.assertEqual(pr_check.prerelease_problems(ENTRY, self.v("1.1.0"), {"prerelease": False}), [])
+
+
 class PrDecisionTests(unittest.TestCase):
     def test_classify(self):
         c = pr_check.classify([

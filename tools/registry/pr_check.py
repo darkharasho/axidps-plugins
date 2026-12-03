@@ -29,7 +29,7 @@ MAX_ENTRY_BYTES = 64 * 1024
 # ---------------------------------------------------------------- decisions (pure)
 
 def classify(files):
-    out = {"plugins": [], "signed": [], "other": []}
+    out = {"plugins": [], "signed": [], "testers": [], "other": []}
     for f in files:
         name = f["filename"]
         # Names go into API paths: only plain id/version/login characters count as data.
@@ -39,6 +39,8 @@ def classify(files):
               or re.fullmatch(r"passes/[A-Za-z0-9-]+\.json", name)
               or re.fullmatch(r"standing/[a-z0-9.-]+\.json", name) or name == "revoked.json"):
             out["signed"].append(f)
+        elif name == "testers.json":
+            out["testers"].append(f)
         else:
             out["other"].append(f)
     return out
@@ -65,15 +67,34 @@ def ownership_problems(old, new, author):
 
 def new_versions(old, new):
     """(versions new in `new`, problems): listed versions can't change or go away."""
-    before = {v["version"]: v for v in (old or {}).get("versions", [])}
-    after = {v["version"]: v for v in new["versions"]}
+    # `preview` may change: dropping it releases that version to everyone.
+    def plain(v):
+        return {k: x for k, x in v.items() if k != "preview"}
+    before = {v["version"]: plain(v) for v in (old or {}).get("versions", [])}
+    after = {v["version"]: plain(v) for v in new["versions"]}
     problems = []
     for ver, v in before.items():
         if ver not in after:
             problems.append(f"versions: {ver} was listed and can't be removed here; ask the owner")
         elif after[ver] != v:
             problems.append(f"versions: {ver} was listed and can't change; publish a new version")
-    return [v for ver, v in after.items() if ver not in before], problems
+    return [v for v in new["versions"] if v["version"] not in before], problems
+
+
+def testers_change_problems(author, owner, obj):
+    """testers.json: only the registry owner changes it, and it must keep its shape."""
+    if author.lower() != owner.lower():
+        return [f"only the registry owner ({owner}) can change the testers list"]
+    return lib.testers_problems(obj)
+
+
+def prerelease_problems(entry, v, release):
+    """A GitHub pre-release can only be a preview version, or a version of a hidden entry."""
+    if (release or {}).get("prerelease") is True and not (
+            v.get("preview") is True or entry.get("hidden") is True):
+        return [f"release {v['tag']} is a pre-release: mark the version \"preview\": true "
+                "or the entry \"hidden\": true, or publish it as a full release"]
+    return []
 
 
 def release_author_ok(entry, release):
@@ -275,9 +296,12 @@ def check_version(env, entry, v):
     except Missing:
         pass
     try:
-        _, asset = author_release(entry, v)
+        rel, asset = author_release(entry, v)
     except ValueError as e:
         r["problems"].append(str(e))
+        return r
+    r["problems"] += prerelease_problems(entry, v, rel)
+    if r["problems"]:
         return r
     with tempfile.TemporaryDirectory() as zdir, tempfile.TemporaryDirectory() as edir:
         try:
@@ -373,6 +397,17 @@ def main(env):
             results.append(r)
             deeper += r.get("deeper") or []
 
+    for f in c["testers"]:
+        if f["status"] not in ("added", "modified"):
+            problems.append(f"testers.json: {f['status']} files need the owner")
+            continue
+        try:
+            why = testers_change_problems(author, env["REPO"].split("/")[0],
+                                          file_at_head(env, "testers.json"))
+        except (ValueError, Missing) as e:
+            why = [str(e)]
+        problems += [f"testers.json: {p}" for p in why]
+
     if c["signed"]:
         keys = lib.load_approvers("keys/approvers.txt")
         base_revoked = base_file("revoked.json") or {}
@@ -394,7 +429,8 @@ def main(env):
         gh("api", "-X", "POST", f"repos/{env['REPO']}/issues/{env['PR']}/labels",
            "-f", f"labels[]={LABEL}")
         upsert_comment(env, CHECKLIST_MARKER, checklist())
-    merge = auto_merge(plugins_only=bool(c["plugins"]) and not c["signed"] and not c["other"],
+    merge = auto_merge(plugins_only=bool(c["plugins"]) and not c["signed"] and not c["other"]
+                       and not c["testers"],
                        problems=all_problems, deeper=deeper, verify=verify,
                        setting=env.get("AUTO_MERGE", ""))
     if env.get("GITHUB_OUTPUT"):

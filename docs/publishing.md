@@ -135,3 +135,29 @@ To test deeper permissions on your own machine before review, run `axidps plugin
 Send the public key it prints and your GitHub login to the owner. A pass works only with
 developer mode on, for plugins loaded from your own plugins folder whose ids it lists, and only
 until it expires (90 days by default).
+
+## Testers: hidden plugins and preview versions
+
+The owner keeps a list of store testers in `testers.json`. Testers see two things nobody else
+does:
+
+- **A hidden plugin.** Add `"hidden": true` to the entry and the whole listing is for testers
+  only. Remove it when the plugin goes public.
+- **A preview version.** Add `"preview": true` to one version, as in
+  `{"version": "0.2.0-beta.1", "tag": "v0.2.0-beta.1", "asset": "card.zip", "preview": true}`.
+  Everyone else keeps being offered the newest version without it. Remove the flag to release
+  that version to everyone.
+
+A preview version, or any version of a hidden plugin, may be a GitHub pre-release. Any other
+version must be a full release. Listing new versions automatically still skips pre-releases, so
+add previews with a pull request. Testers update across previews to the release
+(`0.2.0-beta.1`, `0.2.0-beta.2`, `0.2.0`). Approvals work the same as for any version: a preview
+that asks for deeper permissions needs one before it loads.
+
+Hidden isn't secret. The index and your repository are public; hiding just keeps a plugin out of
+everyone else's store.
+
+To become a tester, run `axidps plugin dev-key` and send the key and your GitHub login to the
+owner (the same key as a developer pass). The owner adds you with
+`tools/registry/testers add <login> --key <key>`, which pushes a `testers/<login>` branch for a
+pull request. Only the owner's pull requests can change `testers.json`.

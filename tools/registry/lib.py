@@ -666,7 +666,10 @@ def _window(w, i, out):
 # ---------------------------------------------------------------- registry entries
 
 ENTRY_FIELDS = ("id", "owner", "maintainers", "repo", "description", "icon", "verify",
-                "elevated", "versions", "auto", "thumbnail", "screenshots")
+                "elevated", "versions", "auto", "thumbnail", "screenshots", "hidden")
+# `hidden: true` lists the whole plugin for the store's testers only; `preview: true` on a
+# version offers that version to testers only (testers.json).
+VERSION_FIELDS = {"version", "tag", "asset"}
 
 # Store page media: a thumbnail, screenshots and README.md, fetched from the plugin's repo at the
 # newest version's tag (raw.githubusercontent.com only; the host checks the same).
@@ -778,6 +781,8 @@ def check_entry(entry, file_id):
         out.append("verify: must be true or false")
     if not isinstance(entry.get("auto", True), bool):
         out.append("auto: must be true or false")
+    if not isinstance(entry.get("hidden", False), bool):
+        out.append("hidden: must be true or false")
     el = entry.get("elevated")
     if not isinstance(el, list):
         out.append("elevated: list the deeper permissions the plugin needs ([] for none)")
@@ -798,9 +803,11 @@ def check_entry(entry, file_id):
     seen = set()
     for i, v in enumerate(vs):
         ctx = f"versions[{i}]"
-        if not isinstance(v, dict) or set(v) != {"version", "tag", "asset"}:
-            out.append(f"{ctx}: must be {{version, tag, asset}}")
+        if not isinstance(v, dict) or set(v) - {"preview"} != VERSION_FIELDS:
+            out.append(f"{ctx}: must be {{version, tag, asset}}, and optionally preview")
             continue
+        if not isinstance(v.get("preview", False), bool):
+            out.append(f"{ctx}.preview: must be true or false")
         if not valid_semver(v["version"]):
             out.append(f"{ctx}.version: not a semantic version (like 1.0.0)")
         elif v["version"] in seen:
@@ -811,6 +818,32 @@ def check_entry(entry, file_id):
         a = v["asset"]
         if not isinstance(a, str) or not _NAME.fullmatch(a) or not a.endswith(".zip"):
             out.append(f"{ctx}.asset: must be a .zip file name of A-Z a-z 0-9 . _ + -")
+    return out
+
+
+def testers_problems(obj):
+    """Problems with testers.json: {"testers": [{"login", "key"}]}, the key a 32-byte Ed25519
+    public key in base64 (the tester's `axidps plugin dev-key`), no login or key twice."""
+    if not isinstance(obj, dict) or set(obj) != {"testers"} or not isinstance(obj["testers"], list):
+        return ['must be {"testers": [{"login", "key"}, ...]}']
+    out, logins, keys = [], set(), set()
+    for i, t in enumerate(obj["testers"]):
+        ctx = f"testers[{i}]"
+        if not isinstance(t, dict) or set(t) != {"login", "key"}:
+            out.append(f"{ctx}: must be {{login, key}}")
+            continue
+        if not valid_login(t["login"]):
+            out.append(f"{ctx}.login: must be a GitHub login")
+        elif t["login"].lower() in logins:
+            out.append(f"{ctx}.login: {t['login']} is listed twice")
+        else:
+            logins.add(t["login"].lower())
+        if _b64(t["key"], 32) is None:
+            out.append(f"{ctx}.key: must be a 32-byte key in base64 (axidps plugin dev-key)")
+        elif t["key"] in keys:
+            out.append(f"{ctx}.key: listed twice")
+        else:
+            keys.add(t["key"])
     return out
 
 

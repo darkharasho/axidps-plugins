@@ -12,7 +12,11 @@ only if they verify against keys/approvers.txt (standing approvals too); the cli
 
 Each listing's thumbnail, screenshots and README.md (with the images it shows) are fetched from
 raw.githubusercontent.com at the newest version's tag and listed by URL, SHA-256 and size. A
-network failure stops the build, so a flaky fetch never publishes an index without them."""
+network failure stops the build, so a flaky fetch never publishes an index without them.
+
+For the store's testers, and out of sight of axidps 1.1.1 and older (which read only `plugins`
+and each listing's `versions`): hidden entries go in a top-level `preview` list, preview
+versions in their listing's `preview_versions`, and testers.json's list in `testers`."""
 
 import argparse
 import datetime
@@ -164,7 +168,8 @@ def media_fields(entry, tag, fetch, warnings):
 
 def _listing(entry, packages, warnings, fetch):
     pid = entry["id"]
-    versions, newest, tag = [], None, None
+    versions, previews, newest, tag = [], [], None, None
+    public = None
     for v in sorted(entry["versions"], key=lambda v: semver_key(v["version"])):
         ver = v["version"]
         zip_path = os.path.join(packages, lib.mirror_tag(pid, ver) + ".zip")
@@ -175,14 +180,20 @@ def _listing(entry, packages, warnings, fetch):
         if problems:
             warnings.append(f"{pid} {ver} skipped: {'; '.join(problems)}")
             continue
-        versions.append({
+        item = {
             "version": ver, "url": lib.package_url(pid, ver), "sha256": sha, "tree": tree,
             "permissions": manifest["permissions"], "network": manifest["network"],
             "api": manifest["api"],
-        })
+        }
+        (previews if v.get("preview") is True else versions).append(item)
         newest, tag = manifest, v["tag"]
-    if not versions:
+        if v.get("preview") is not True:
+            public = (manifest, v["tag"])
+    if not versions and not previews:
         return None
+    # The store page everyone sees shows the newest public version's name and media.
+    if public:
+        newest, tag = public
     media, problems = media_fields(entry, tag, fetch, warnings)
     if problems:
         warnings.append(f"plugins/{pid}.json skipped: {'; '.join(problems)}")
@@ -196,6 +207,7 @@ def _listing(entry, packages, warnings, fetch):
         "repo": entry["repo"],
         "elevated": entry["elevated"],
         "versions": versions,
+        **({"preview_versions": previews} if previews else {}),
         **media,
     }
 
@@ -236,7 +248,7 @@ def build(root, packages, generated, fetch=http_fetch):
     there; it raises FetchError otherwise."""
     warnings = []
     keys = lib.load_approvers(os.path.join(root, "keys", "approvers.txt"))
-    plugins = []
+    plugins, hidden = [], []
     for path in sorted(glob.glob(os.path.join(root, "plugins", "*.json"))):
         file_id = os.path.basename(path)[:-len(".json")]
         try:
@@ -249,7 +261,12 @@ def build(root, packages, generated, fetch=http_fetch):
             warnings.append(f"plugins/{file_id}.json skipped: {'; '.join(problems)}")
             continue
         listing = _listing(entry, packages, warnings, fetch)
-        if listing:
+        if listing and entry.get("hidden") is True:
+            # Hidden: every version is for testers, in the one list old clients don't read.
+            listing["versions"] += listing.pop("preview_versions", [])
+            listing["versions"].sort(key=lambda v: semver_key(v["version"]))
+            hidden.append(listing)
+        elif listing:
             plugins.append(listing)
 
     approvals = []
@@ -277,8 +294,26 @@ def build(root, packages, generated, fetch=http_fetch):
     rpath = os.path.join(root, "revoked.json")
     if os.path.isfile(rpath):
         revoked = _signed("revoked", rpath, "revoked.json", keys, warnings, lambda o: [])
-    return {"generated": generated, "plugins": plugins, "approvals": approvals,
-            "passes": passes, "standing": standing, "revoked": revoked}, warnings
+    testers = []
+    tpath = os.path.join(root, "testers.json")
+    if os.path.isfile(tpath):
+        try:
+            tobj = _load(tpath)
+            why = lib.testers_problems(tobj)
+        except (OSError, ValueError) as e:
+            why = [str(e)]
+        if why:
+            warnings.append(f"testers.json refused: {'; '.join(why)}")
+        else:
+            testers = tobj["testers"]
+    out = {"generated": generated, "plugins": plugins, "approvals": approvals,
+           "passes": passes, "standing": standing, "revoked": revoked}
+    # Only when there is something, so an index without testers keeps its old bytes.
+    if hidden:
+        out["preview"] = hidden
+    if testers:
+        out["testers"] = testers
+    return out, warnings
 
 
 def render(index):

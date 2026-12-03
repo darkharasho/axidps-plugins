@@ -398,6 +398,55 @@ def _revoke(argv):
                              f"Revoke {a.what} {label}", f"revoked.json seq {body['seq']}")
 
 
+def testers_edit(obj, action, login, key=None):
+    """testers.json after adding (or re-keying) or removing `login`; raises Refused."""
+    testers = [dict(t) for t in (obj or {"testers": []})["testers"]]
+    rest = [t for t in testers if t["login"].lower() != login.lower()]
+    if action == "remove":
+        if len(rest) == len(testers):
+            raise Refused(f"{login} isn't a tester")
+        out = {"testers": rest}
+    else:
+        out = {"testers": rest + [{"login": login, "key": key}]}
+    why = lib.testers_problems(out)
+    if why:
+        raise Refused("; ".join(why))
+    return out
+
+
+def _testers(argv):
+    ap = argparse.ArgumentParser(prog="testers", description=(
+        "The store's testers: they see hidden listings and preview versions. "
+        "testers.json isn't signed; only the registry owner's pull requests can change it."))
+    sub = ap.add_subparsers(dest="action", required=True)
+    sub.add_parser("list")
+    add = sub.add_parser("add")
+    add.add_argument("login")
+    add.add_argument("--key", required=True, help="the tester's `axidps plugin dev-key` output")
+    rm = sub.add_parser("remove")
+    rm.add_argument("login")
+    a = ap.parse_args(argv)
+    obj = _read_json("testers.json")
+    if a.action == "list":
+        for t in (obj or {"testers": []})["testers"]:
+            print(f"{t['login']}  {t['key']}")
+        return 0
+    _ready()
+    new = testers_edit(obj, a.action, a.login, getattr(a, "key", None))
+    verb = "Add" if a.action == "add" else "Remove"
+    publish(f"testers/{a.login}", {"testers.json": new},
+            f"Testers: {verb.lower()} {a.login}")
+    return 0
+
+
+def testers_main(argv):
+    try:
+        return _testers(argv)
+    except Refused as e:
+        print(f"refused: {e}", file=sys.stderr)
+        return 1
+
+
 def approve_main(argv):
     return _run(_approve, argv)
 
