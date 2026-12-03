@@ -1,0 +1,29 @@
+{
+  "id": "darkharasho.squad-cooldowns",
+  "owner": "darkharasho",
+  "maintainers": [],
+  "repo": "darkharasho/axidps-squad-cooldowns",
+  "description": "Shows which of your squad's big cooldowns (veil, portal, wells, pulls…) are ready, from the skills squad mates are seen casting.",
+  "icon": "activity",
+  "thumbnail": "media/thumb.png",
+  "screenshots": [
+    "media/window.png"
+  ],
+  "versions": [
+    {
+      "version": "0.1.0",
+      "tag": "v0.1.0",
+      "asset": "squad-cooldowns.zip"
+    },
+    {
+      "version": "0.2.0",
+      "tag": "v0.2.0",
+      "asset": "squad-cooldowns.zip"
+    }
+  ],
+  "elevated": [
+    "combat"
+  ],
+  "verify": true,
+  "hidden": true
+}
