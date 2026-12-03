@@ -466,6 +466,13 @@ class EntryTests(unittest.TestCase):
                     icon="chart")
         self.assertEqual(lib.check_entry(full, "someone.card"), [])
 
+    def test_entry_icon(self):
+        for icon in ("chart", "sliders", "footprints", "calendar-clock"):
+            self.assertEqual(lib.check_entry(dict(ENTRY, icon=icon), "someone.card"), [], icon)
+        for icon in ("boots", "Footprints", "", 3):
+            [bad] = lib.check_entry(dict(ENTRY, icon=icon), "someone.card")
+            self.assertIn("docs/plugins/icons.md", bad)
+
     def test_entry_needs_elevated(self):
         def why(entry):
             return lib.check_entry(entry, "someone.card")

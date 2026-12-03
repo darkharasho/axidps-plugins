@@ -25,8 +25,38 @@ INDEX_PREFIX = b"axidps-index-v1\n"
 KINDS = ("approval", "pass", "revoked", "standing")
 REGISTRY = "darkharasho/axidps-plugins"
 PACKAGE_PREFIX = f"https://github.com/{REGISTRY}/releases/download/"
-ICONS = ("chart", "users", "shield", "swords", "activity", "x", "grid", "layers", "sliders",
-         "plug", "download", "columns", "plus")
+# The names a window or listing `icon` may take: the old glyph names, and the Lucide icons axidps 1.1+
+# draws (axidps docs/plugins/icons.md; `tools/lucide-icons --list` in the axidps repo). Older
+# clients show a plug for a name they don't know.
+GLYPHS = ("chart", "users", "shield", "swords", "activity", "x", "grid", "layers", "sliders",
+          "plug", "download", "columns", "plus")
+LUCIDE = (
+    "activity", "alarm-clock", "alert-triangle", "anchor", "arrow-down-circle", "arrow-up-down",
+    "axe", "backpack", "badge-check", "bar-chart-2", "bar-chart-3", "bell", "bell-ring", "book",
+    "book-open", "bookmark", "bot", "box", "brain", "bug", "calculator", "calendar",
+    "calendar-clock", "camera", "castle", "check", "check-circle-2", "chevron-down", "chevron-left",
+    "chevron-right", "chevrons-up-down", "circle-dot", "clipboard-list", "clock", "code", "coins",
+    "columns-3", "compass", "contact", "copy", "cpu", "crosshair", "crown", "dice-5", "download",
+    "droplet", "external-link", "eye", "eye-off", "file-plus-2", "film", "filter", "flag", "flame",
+    "flask-conical", "footprints", "gamepad-2", "gauge", "gem", "gift", "globe", "graduation-cap",
+    "grip-vertical", "hammer", "hand", "handshake", "hash", "headphones", "heart", "heart-pulse",
+    "help-circle", "history", "home", "hourglass", "image", "info", "joystick", "key-round",
+    "keyboard", "layers", "layout-dashboard", "layout-grid", "lightbulb", "line-chart", "link",
+    "list", "list-checks", "loader-2", "lock", "mail", "map", "map-pin", "maximize-2", "medal",
+    "megaphone", "message-circle", "message-square", "mic", "minus", "minus-circle", "moon",
+    "mountain", "mouse-pointer", "mouse-pointer-2", "move", "music", "navigation", "notebook-pen",
+    "package", "package-check", "paintbrush", "palette", "pen-tool", "percent", "pickaxe",
+    "picture-in-picture-2", "pie-chart", "plane", "plug", "plus", "plus-circle", "puzzle", "radar",
+    "radio", "refresh-cw", "repeat", "rocket", "rotate-ccw", "satellite", "scan-face", "scissors",
+    "scroll", "search", "search-x", "settings", "share-2", "shield", "shield-alert", "shield-check",
+    "shield-half", "ship", "shopping-bag", "shopping-cart", "shuffle", "siren", "skull",
+    "sliders-horizontal", "snowflake", "sparkles", "star", "store", "sun", "sword", "swords",
+    "table-2", "tag", "target", "telescope", "tent", "terminal", "timer", "trash-2", "trees",
+    "trending-up", "trophy", "unlock", "user", "user-check", "user-plus", "user-round", "users",
+    "video", "volume-1", "volume-2", "wallet", "wand-2", "wifi", "wind", "wrench", "x", "x-circle",
+    "zap",
+)
+ICONS = GLYPHS + tuple(n for n in LUCIDE if n not in GLYPHS)
 BASIC = ("fight", "squad", "game", "wvw")
 # gw2api is basic in axidps 1.0.25 and later, but stays here while clients up to 1.0.24 are around:
 # they load a gw2api plugin only with an approval for it. Granting it is harmless to newer ones.
@@ -764,7 +794,8 @@ def check_entry(entry, file_id):
     if not isinstance(d, str) or len(d) > 300 or any(unicodedata.category(c) == "Cc" for c in d):
         out.append("description: must be text of at most 300 characters")
     if "icon" in entry and entry["icon"] not in ICONS:
-        out.append(f"icon: must be one of {', '.join(ICONS)}")
+        out.append(f"icon: \"{entry['icon']}\" isn't an icon axidps has; pick one from "
+                   "https://github.com/darkharasho/axidps/blob/main/docs/plugins/icons.md")
     if "thumbnail" in entry and image_path(entry["thumbnail"], repo) is None:
         out.append(f"thumbnail: {_IMAGE_REF}")
     if "screenshots" in entry:

@@ -43,9 +43,11 @@ Add `plugins/<id>.json`, with the file name matching the id:
   the list.
 - `elevated` is required: the deeper permissions the plugin needs (see below), or `[]` for
   none. It must equal the deeper permissions in each new version's manifest.
-- `description` (up to 300 characters) and `icon` are optional. `icon` is one of `chart`,
-  `users`, `shield`, `swords`, `activity`, `x`, `grid`, `layers`, `sliders`, `plug`,
-  `download`, `columns` or `plus`. Without it, the first window's icon is used.
+- `description` (up to 300 characters) and `icon` are optional. `icon` is any icon on
+  [axidps's icon list](https://github.com/darkharasho/axidps/blob/main/docs/plugins/icons.md), by
+  its Lucide name, such as `footprints`. The older names `chart`, `grid`, `sliders` and `columns`
+  still work. axidps before 1.1 shows a plug for the newer names. Without `icon`, the first
+  window's icon is used.
 - `thumbnail` and `screenshots` are optional. See [Store page](#store-page-thumbnail-screenshots-and-readme).
 
 CI downloads each new version's zip and checks it the way an install would. It comments the
