@@ -29,6 +29,11 @@
       "version": "0.3.0",
       "tag": "v0.3.0",
       "asset": "session-stats.zip"
+    },
+    {
+      "version": "0.3.1",
+      "tag": "v0.3.1",
+      "asset": "session-stats.zip"
     }
   ],
   "elevated": [
