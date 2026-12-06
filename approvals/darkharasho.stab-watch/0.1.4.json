@@ -1,0 +1,12 @@
+{
+  "id": "darkharasho.stab-watch",
+  "version": "0.1.4",
+  "tree": "65c196fa46b2bcb7329f47b5179561c94c098d018a98a35c1762c398a5dd2caf",
+  "verified": true,
+  "grant": [
+    "combat"
+  ],
+  "signed": "2026-12-06",
+  "approver": "d849ed794bf2c1af",
+  "sig": "wVCLlMNEOc63E0Qnv0e1/0g9poLhTZFtNVoYbIksZiDUFC565fi6K8pUEPrfUMxlkmJgcM5zpKMj0Ky3QiKDAA=="
+}
