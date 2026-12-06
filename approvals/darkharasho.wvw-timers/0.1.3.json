@@ -1,0 +1,12 @@
+{
+  "id": "darkharasho.wvw-timers",
+  "version": "0.1.3",
+  "tree": "2f2d4cfbc7d8c69ee6648eb918c7ca4a85cde0899d03da8ae8f78d497b4ff291",
+  "verified": true,
+  "grant": [
+    "gw2api"
+  ],
+  "signed": "2026-12-06",
+  "approver": "d849ed794bf2c1af",
+  "sig": "g4QE8Ma6cWRtudIj4tbs03ndy0jmVV/Ka5eWv1SYkt/iteldp8kzs9zV9Hn5WkwMCTf1aREPfFchokrac9okAA=="
+}
