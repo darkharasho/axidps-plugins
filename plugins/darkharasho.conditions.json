@@ -1,0 +1,25 @@
+{
+  "id": "darkharasho.conditions",
+  "owner": "darkharasho",
+  "maintainers": [],
+  "repo": "darkharasho/axidps-conditions",
+  "description": "Your squad by condition: who put out how much chill, cripple, immobilize and more, as seconds or stacks applied, or condition damage. Pick the conditions each window shows.",
+  "icon": "grid",
+  "thumbnail": "media/thumb.png",
+  "screenshots": [
+    "media/applied.png",
+    "media/damage.png",
+    "media/columns.png"
+  ],
+  "versions": [
+    {
+      "version": "0.1.0",
+      "tag": "v0.1.0",
+      "asset": "conditions.zip"
+    }
+  ],
+  "elevated": [
+    "combat"
+  ],
+  "verify": true
+}
