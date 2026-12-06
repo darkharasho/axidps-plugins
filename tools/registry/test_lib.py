@@ -401,6 +401,34 @@ class ManifestTests(unittest.TestCase):
         ]:
             self.assertEqual(self.problems(lambda m: m.update(channels=bad)), [want], bad)
 
+    def test_reads_cursors(self):
+        files = {"card.html": b"x", "cursors/Cutlass Steel.cur": b"x", "glow.png": b"x"}
+
+        def check(edit):
+            m = json.loads(json.dumps(MANIFEST))
+            edit(m)
+            return lib.manifest_problems(json.dumps(m).encode(), files)
+
+        m, problems = check(lambda m: m.update(cursors=["cursors/Cutlass Steel.cur", "glow.png"]))
+        self.assertEqual(problems, [])
+        self.assertEqual(m["cursors"], ["cursors/Cutlass Steel.cur", "glow.png"])
+        self.assertEqual(self.manifest(lambda m: None)[0]["cursors"], [])
+        m, problems = check(lambda m: m.update(windows=[], cursors=["glow.png"]))
+        self.assertEqual(problems, [], "a cursor pack may have no windows")
+        self.assertEqual(m["windows"], [])
+        self.assertEqual(check(lambda m: m.update(windows=[]))[1],
+                         ["windows: 0 given, at least 1"])
+        for bad, want in [
+            ("x", "cursors: must be a list"),
+            (["../up.cur"], 'cursors: "../up.cur" must be a path inside the plugin folder'),
+            (["card.html"], 'cursors: "card.html" must be a .cur or .png file'),
+            (["glow.png", "glow.png"], 'cursors: "glow.png" is listed twice'),
+            (["gone.cur"], "cursors: gone.cur not found"),
+            ([f"c{i}.cur" for i in range(65)], "cursors: 65 given, at most 64"),
+        ]:
+            got = check(lambda m: m.update(cursors=bad))[1]
+            self.assertEqual(got[0], want, bad)
+
     def test_reads_hotkeys(self):
         m, problems = self.manifest(lambda m: m.update(hotkeys=[
             {"id": "toggle", "name": "Show or hide", "default": "Shift+Ctrl+K"},

@@ -498,6 +498,7 @@ def manifest_problems(data, files):
             out.append(f'network: "{n}" must be a public host name like api.example.com '
                        "(HTTPS only, no scheme, port or path; not an IP address, localhost "
                        "or a local-network name)")
+    cursors = _cursors(o, out)
     windows = []
     w = o.get("windows")
     if "windows" not in o:
@@ -505,7 +506,8 @@ def manifest_problems(data, files):
     elif not isinstance(w, list):
         out.append("windows: must be a list")
     else:
-        if not 1 <= len(w) <= 4:
+        # A cursor pack may have no window of its own.
+        if (not w and not cursors) or len(w) > 4:
             out.append(f"windows: {len(w)} given, {'at least 1' if not w else 'at most 4'}")
         for i, x in enumerate(w):
             win = _window(x, i, out)
@@ -546,11 +548,35 @@ def manifest_problems(data, files):
             if (isinstance(e, str) and not _resolves(e, files)
                     and not any(p.startswith(field + ":") for p in out)):
                 out.append(f"{field}: {json.dumps(e)} not found")
+    # `axidps plugin check`: listed cursor files that aren't in the package.
+    for c in cursors:
+        if (_valid_entry(c) and c.lower().endswith((".cur", ".png"))
+                and not _resolves(c, files)):
+            out.append(f"cursors: {c} not found")
     if out:
         return None, out
     return {"id": mid, "name": name, "version": version, "author": author, "api": api,
             "permissions": permissions, "network": network, "windows": windows,
-            "hotkeys": hotkeys, "channels": channels, "gw2api": gw2api}, []
+            "hotkeys": hotkeys, "channels": channels, "gw2api": gw2api,
+            "cursors": cursors}, []
+
+
+MAX_CURSORS = 64
+
+
+def _cursors(o, out):
+    """manifest.rs `parse_cursors`: the optional `cursors` list (axidps 1.2.12+)."""
+    cs = _str_list(o, "cursors", out)
+    if len(cs) > MAX_CURSORS:
+        out.append(f"cursors: {len(cs)} given, at most {MAX_CURSORS}")
+    for i, c in enumerate(cs):
+        if not _valid_entry(c):
+            out.append(f'cursors: "{c}" must be a path inside the plugin folder')
+        elif not c.lower().endswith((".cur", ".png")):
+            out.append(f'cursors: "{c}" must be a .cur or .png file')
+        elif c in cs[:i]:
+            out.append(f'cursors: "{c}" is listed twice')
+    return cs
 
 
 def _hotkeys(o, out):

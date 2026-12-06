@@ -47,7 +47,7 @@ Add `plugins/<id>.json`, with the file name matching the id:
   [axidps's icon list](https://github.com/darkharasho/axidps/blob/main/docs/plugins/icons.md), by
   its Lucide name, such as `footprints`. The older names `chart`, `grid`, `sliders` and `columns`
   still work. axidps before 1.1 shows a plug for the newer names. Without `icon`, the first
-  window's icon is used.
+  window's icon is used (a cursor pack with no windows gets `mouse-pointer`).
 - `thumbnail` and `screenshots` are optional. See [Store page](#store-page-thumbnail-screenshots-and-readme).
 
 CI downloads each new version's zip and checks it the way an install would. It comments the

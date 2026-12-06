@@ -203,7 +203,8 @@ def _listing(entry, packages, warnings, fetch):
         "name": newest["name"],
         "author": newest["author"] or entry["owner"],
         "description": entry.get("description", ""),
-        "icon": entry.get("icon") or newest["windows"][0]["icon"],
+        "icon": entry.get("icon") or (newest["windows"][0]["icon"] if newest["windows"]
+                                        else "mouse-pointer"),
         "repo": entry["repo"],
         "elevated": entry["elevated"],
         "versions": versions,
