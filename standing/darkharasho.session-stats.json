@@ -1,9 +1,10 @@
 {
   "id": "darkharasho.session-stats",
   "grant": [
+    "combat",
     "gw2api"
   ],
-  "signed": "2026-12-03",
+  "signed": "2026-12-06",
   "approver": "d849ed794bf2c1af",
-  "sig": "75YxeVN71n8Rjlb7gLF1a/tSqg+ro+oUXC7YLKnWYuzSZMinUL9ml2PHXpKPxf+IlN1xhf2EkBXU9UTjVOkJCg=="
+  "sig": "G3QsR9R+qmGkGV0pcIe3+BjwSLc9k5LrygO7jGQSkrczovdRtU9rEu2YlROE22o4ayEv9CEM2WDidWriVK73Dg=="
 }

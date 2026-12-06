@@ -1,9 +1,16 @@
 {
-  "seq": 1,
+  "seq": 2,
   "versions": [],
   "verifications": [],
   "ids": [],
   "passes": [],
+  "standing": [
+    {
+      "id": "darkharasho.session-stats",
+      "sig": "75YxeVN71n8Rjlb7gLF1a/tSqg+ro+oUXC7YLKnWYuzSZMinUL9ml2PHXpKPxf+IlN1xhf2EkBXU9UTjVOkJCg==",
+      "reason": "replaced by a newer standing approval"
+    }
+  ],
   "approver": "d849ed794bf2c1af",
-  "sig": "jRwnf+zToGMKH/nBcT/yDVyQV0MYdmLEy/TT7y8clddJRt+3gOk+XvYDYLrfYhLSSGDBnuhwvL61/vvJPoz1AQ=="
+  "sig": "vTrlrn72hnT7ie5VDD3/7DAyWw5UOssCQQ/NBF+VbQhrusCLsXLo9eE62wzT3pC7MWwmFEsTaoaBRlOdgkPVBg=="
 }
