@@ -32,6 +32,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lib  # noqa: E402
 
 
+# The client reads at most this many cursor thumbnails (index.rs MAX_CURSOR_MEDIA).
+MAX_CURSOR_MEDIA = 6
+
+
 def semver_key(v):
     m = lib._SEMVER.fullmatch(v)
     pre = m.group(4)
@@ -166,6 +170,34 @@ def media_fields(entry, tag, fetch, warnings):
     return out, []
 
 
+def _fallback_icon(manifest):
+    """The entry's own `icon` wins. Otherwise the first window's, or a pack's: a palette for
+    themes, a pointer for cursors."""
+    if manifest["windows"]:
+        return manifest["windows"][0]["icon"]
+    return "palette" if manifest["themes"] else "mouse-pointer"
+
+
+def cursor_media(entry, manifest, tag, fetch, warnings):
+    """The listing's `cursor_media`: thumbnails of the pack's first MAX_CURSOR_MEDIA cursors.
+    Each is the cursor file itself (.cur or .png) at its raw URL, with its own hash and size;
+    the client makes the picture. One that can't be used is left out."""
+    out = []
+    for path in manifest["cursors"][:MAX_CURSOR_MEDIA]:
+        ref = lib.media_path(path, entry["repo"])
+        if ref is None:
+            warnings.append(f"{entry['id']}: cursor {path} left out: not a plain path")
+            continue
+        url = lib.media_url(entry["repo"], tag, ref)
+        data = fetch(url, lib.MAX_IMAGE)
+        if data is None or len(data) > lib.MAX_IMAGE:
+            warnings.append(f"{entry['id']}: cursor {path} left out: not in {entry['repo']} at "
+                            f"{tag} or over {lib.MAX_IMAGE} bytes")
+            continue
+        out.append({"url": url, "sha256": lib.sha256_hex(data), "size": len(data)})
+    return out
+
+
 def _listing(entry, packages, warnings, fetch):
     pid = entry["id"]
     versions, previews, newest, tag = [], [], None, None
@@ -183,7 +215,7 @@ def _listing(entry, packages, warnings, fetch):
         item = {
             "version": ver, "url": lib.package_url(pid, ver), "sha256": sha, "tree": tree,
             "permissions": manifest["permissions"], "network": manifest["network"],
-            "api": manifest["api"],
+            "api": manifest["api"], "contents": manifest["contents"],
         }
         (previews if v.get("preview") is True else versions).append(item)
         newest, tag = manifest, v["tag"]
@@ -195,6 +227,10 @@ def _listing(entry, packages, warnings, fetch):
     if public:
         newest, tag = public
     media, problems = media_fields(entry, tag, fetch, warnings)
+    if not problems:
+        thumbs = cursor_media(entry, newest, tag, fetch, warnings)
+        if thumbs:
+            media["cursor_media"] = thumbs
     if problems:
         warnings.append(f"plugins/{pid}.json skipped: {'; '.join(problems)}")
         return None
@@ -203,8 +239,7 @@ def _listing(entry, packages, warnings, fetch):
         "name": newest["name"],
         "author": newest["author"] or entry["owner"],
         "description": entry.get("description", ""),
-        "icon": entry.get("icon") or (newest["windows"][0]["icon"] if newest["windows"]
-                                        else "mouse-pointer"),
+        "icon": entry.get("icon") or _fallback_icon(newest),
         "repo": entry["repo"],
         "elevated": entry["elevated"],
         "versions": versions,

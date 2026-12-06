@@ -1,0 +1,1986 @@
+[
+ {
+  "name": "built-in midnight",
+  "about": "Today's built-in theme as a theme file: it must pass the contrast floor.",
+  "theme": {
+   "format": 1,
+   "id": "midnight",
+   "label": "Midnight",
+   "colours": {
+    "bg": "#12151b",
+    "bar": "#12151b",
+    "raise": "#1a1e26",
+    "raise-hi": "#222833",
+    "btn": "#232a35",
+    "btn-hi": "#2e3746",
+    "line": "#242a34",
+    "line-hi": "#343c49",
+    "text": "#e8eaee",
+    "title": "#f2f4f7",
+    "dim": "#8d96a5",
+    "faint": "#646d7a",
+    "accent": "#7aa2f7",
+    "accent-hi": "#a9c1ff",
+    "accent-line": "#34456a",
+    "accent-soft": "rgba(122,162,247,.13)",
+    "good": "#9ece6a",
+    "bad": "#f7768e",
+    "tip": "#0b0d11"
+   },
+   "font": "IBM Plex Sans",
+   "size": 12,
+   "corners": 10,
+   "controlCorners": 6,
+   "border": 1,
+   "rowHeight": 21,
+   "titleHeight": 32,
+   "titleBar": "flat",
+   "rows": "fill",
+   "look": {
+    "opacity": 0.94,
+    "blur": 1
+   }
+  },
+  "packFonts": [],
+  "ok": true,
+  "warnings": []
+ },
+ {
+  "name": "built-in glass",
+  "about": "Today's built-in theme as a theme file: it must pass the contrast floor.",
+  "theme": {
+   "format": 1,
+   "id": "glass",
+   "label": "Glass",
+   "colours": {
+    "bg": "#0e1422",
+    "bar": "#0e1422",
+    "raise": "#1a2336",
+    "raise-hi": "#24304a",
+    "btn": "#223050",
+    "btn-hi": "#2d3f66",
+    "line": "#2a3550",
+    "line-hi": "#3d4c6e",
+    "text": "#f1f5fb",
+    "title": "#dfe7f5",
+    "dim": "#9aa8c0",
+    "faint": "#71809a",
+    "accent": "#8ab4ff",
+    "accent-hi": "#bcd3ff",
+    "accent-line": "#33507f",
+    "accent-soft": "rgba(138,180,255,.16)",
+    "good": "#7ee0a1",
+    "bad": "#ff8fa3",
+    "tip": "#0a0f1a"
+   },
+   "font": "IBM Plex Sans",
+   "size": 12,
+   "corners": 14,
+   "controlCorners": 8,
+   "border": 1,
+   "rowHeight": 21,
+   "titleHeight": 30,
+   "titleBar": "flat",
+   "rows": "line",
+   "look": {
+    "opacity": 0.62,
+    "blur": 3
+   }
+  },
+  "packFonts": [],
+  "ok": true,
+  "warnings": []
+ },
+ {
+  "name": "built-in terminal",
+  "about": "Today's built-in theme as a theme file: it must pass the contrast floor.",
+  "theme": {
+   "format": 1,
+   "id": "terminal",
+   "label": "Terminal",
+   "colours": {
+    "bg": "#040805",
+    "bar": "#07100a",
+    "raise": "#0a160d",
+    "raise-hi": "#0f2114",
+    "btn": "#0c1a10",
+    "btn-hi": "#143020",
+    "line": "#173a22",
+    "line-hi": "#24593a",
+    "text": "#b8f5c0",
+    "title": "#7dffa0",
+    "dim": "#5f9a6a",
+    "faint": "#3f6b49",
+    "accent": "#39ff88",
+    "accent-hi": "#a4ffc6",
+    "accent-line": "#1d5c34",
+    "accent-soft": "rgba(57,255,136,.12)",
+    "good": "#39ff88",
+    "bad": "#ff5f56",
+    "tip": "#020403"
+   },
+   "font": "Fira Code",
+   "size": 11.5,
+   "corners": 0,
+   "controlCorners": 0,
+   "border": 1,
+   "rowHeight": 18,
+   "titleHeight": 26,
+   "titleBar": "line",
+   "rows": "line",
+   "caps": true,
+   "look": {
+    "opacity": 0.9,
+    "blur": 0
+   }
+  },
+  "packFonts": [],
+  "ok": true,
+  "warnings": []
+ },
+ {
+  "name": "built-in ember",
+  "about": "Today's built-in theme as a theme file: it must pass the contrast floor.",
+  "theme": {
+   "format": 1,
+   "id": "ember",
+   "label": "Ember",
+   "colours": {
+    "bg": "#1a1512",
+    "bar": "#241c17",
+    "raise": "#211a15",
+    "raise-hi": "#2b221b",
+    "btn": "#2e241d",
+    "btn-hi": "#3d3026",
+    "line": "#3a2e24",
+    "line-hi": "#4d3d30",
+    "text": "#f0e6d8",
+    "title": "#e8c77f",
+    "dim": "#a89580",
+    "faint": "#7d6c5a",
+    "accent": "#e8b04a",
+    "accent-hi": "#f6cd7d",
+    "accent-line": "#5c4523",
+    "accent-soft": "rgba(232,176,74,.14)",
+    "good": "#a7c957",
+    "bad": "#e86a5a",
+    "tip": "#110d0b"
+   },
+   "font": "Lato",
+   "size": 12.5,
+   "corners": 3,
+   "controlCorners": 2,
+   "border": 1,
+   "rowHeight": 20,
+   "titleHeight": 30,
+   "titleBar": "fill",
+   "rows": "fill",
+   "caps": true,
+   "look": {
+    "opacity": 1,
+    "blur": 0
+   }
+  },
+  "packFonts": [],
+  "ok": true,
+  "warnings": []
+ },
+ {
+  "name": "built-in verdant",
+  "about": "Today's built-in theme as a theme file: it must pass the contrast floor.",
+  "theme": {
+   "format": 1,
+   "id": "verdant",
+   "label": "Verdant",
+   "colours": {
+    "bg": "#121a17",
+    "bar": "#18231f",
+    "raise": "#1b2924",
+    "raise-hi": "#22332c",
+    "btn": "#1f2c27",
+    "btn-hi": "#2a3b34",
+    "line": "#25342e",
+    "line-hi": "#33463e",
+    "text": "#e2ece7",
+    "title": "#c9d8d1",
+    "dim": "#8aa198",
+    "faint": "#66796f",
+    "accent": "#4fd1a5",
+    "accent-hi": "#8ee5c6",
+    "accent-line": "#2a5446",
+    "accent-soft": "rgba(79,209,165,.14)",
+    "good": "#a3d977",
+    "bad": "#f08a7e",
+    "tip": "#0b110f"
+   },
+   "font": "IBM Plex Sans",
+   "size": 12,
+   "corners": 10,
+   "controlCorners": 6,
+   "border": 1,
+   "rowHeight": 21,
+   "titleHeight": 30,
+   "titleBar": "flat",
+   "rows": "fill",
+   "look": {
+    "opacity": 0.85,
+    "blur": 1
+   }
+  },
+  "packFonts": [],
+  "ok": true,
+  "warnings": []
+ },
+ {
+  "name": "built-in frost",
+  "about": "Today's built-in theme as a theme file: it must pass the contrast floor.",
+  "theme": {
+   "format": 1,
+   "id": "frost",
+   "label": "Frost",
+   "colours": {
+    "bg": "#f5f7fa",
+    "bar": "#e8ecf2",
+    "raise": "#e9edf3",
+    "raise-hi": "#dfe5ee",
+    "btn": "#e2e7ee",
+    "btn-hi": "#d4dbe5",
+    "line": "#cdd5df",
+    "line-hi": "#b5c0ce",
+    "text": "#1d2430",
+    "title": "#2e3747",
+    "dim": "#5c6878",
+    "faint": "#808b9a",
+    "accent": "#2f6fdb",
+    "accent-hi": "#1d55b5",
+    "accent-line": "#a9c2ee",
+    "accent-soft": "rgba(47,111,219,.12)",
+    "good": "#2f8a3e",
+    "bad": "#c8324a",
+    "tip": "#ffffff"
+   },
+   "font": "Lato",
+   "size": 12.5,
+   "corners": 10,
+   "controlCorners": 6,
+   "border": 1,
+   "rowHeight": 20,
+   "titleHeight": 30,
+   "titleBar": "flat",
+   "rows": "line",
+   "look": {
+    "opacity": 0.8,
+    "blur": 2
+   }
+  },
+  "packFonts": [],
+  "ok": true,
+  "warnings": []
+ },
+ {
+  "name": "built-in contrast",
+  "about": "Today's built-in theme as a theme file: it must pass the contrast floor.",
+  "theme": {
+   "format": 1,
+   "id": "contrast",
+   "label": "Contrast",
+   "colours": {
+    "bg": "#000000",
+    "bar": "#0d0d0d",
+    "raise": "#0a0a0a",
+    "raise-hi": "#1a1a1a",
+    "btn": "#141414",
+    "btn-hi": "#2a2a2a",
+    "line": "#5a5a5a",
+    "line-hi": "#8a8a8a",
+    "text": "#ffffff",
+    "title": "#ffffff",
+    "dim": "#d0d0d0",
+    "faint": "#b0b0b0",
+    "accent": "#ffd400",
+    "accent-hi": "#ffe866",
+    "accent-line": "#8a7300",
+    "accent-soft": "rgba(255,212,0,.18)",
+    "good": "#3dff7a",
+    "bad": "#ff4d6a",
+    "tip": "#000000"
+   },
+   "font": "system",
+   "size": 13,
+   "corners": 0,
+   "controlCorners": 0,
+   "border": 2,
+   "rowHeight": 21,
+   "titleHeight": 30,
+   "titleBar": "fill",
+   "rows": "fill",
+   "look": {
+    "opacity": 1,
+    "blur": 0
+   }
+  },
+  "packFonts": [],
+  "ok": true,
+  "warnings": []
+ },
+ {
+  "name": "built-in obsidian",
+  "about": "Today's built-in theme as a theme file: it must pass the contrast floor.",
+  "theme": {
+   "format": 1,
+   "id": "obsidian",
+   "label": "Obsidian",
+   "colours": {
+    "bg": "#0e0c12",
+    "bar": "#0e0c12",
+    "raise": "#17141c",
+    "raise-hi": "#201c27",
+    "btn": "#1d1a23",
+    "btn-hi": "#2a2532",
+    "line": "#2a2531",
+    "line-hi": "#3d3647",
+    "text": "#f2ecf2",
+    "title": "#ffffff",
+    "dim": "#9a90a4",
+    "faint": "#6e6478",
+    "accent": "#ff6a1f",
+    "accent-hi": "#ffb36b",
+    "accent-line": "#5a2a12",
+    "accent-soft": "rgba(255,106,31,.15)",
+    "good": "#9fd27a",
+    "bad": "#ff7a8a",
+    "tip": "#08070a"
+   },
+   "font": "IBM Plex Sans",
+   "size": 12,
+   "corners": 14,
+   "controlCorners": 4,
+   "border": 1,
+   "rowHeight": 21,
+   "titleHeight": 32,
+   "titleBar": "flat",
+   "rows": "fill",
+   "bars": "glass",
+   "effects": {
+    "windowLight": "#8c69a0",
+    "edgeGlow": [
+     "#ff3d00",
+     "#ffb300",
+     "#ff3d00"
+    ]
+   },
+   "meName": "accent-hi",
+   "nameEdge": false,
+   "look": {
+    "opacity": 0.9,
+    "blur": 2
+   }
+  },
+  "packFonts": [],
+  "ok": true,
+  "warnings": []
+ },
+ {
+  "name": "built-in break",
+  "about": "Today's built-in theme as a theme file: it must pass the contrast floor.",
+  "theme": {
+   "format": 1,
+   "id": "break",
+   "label": "Break",
+   "colours": {
+    "bg": "#000000",
+    "bar": "#000000",
+    "raise": "#0a0a0a",
+    "raise-hi": "#141414",
+    "btn": "#111111",
+    "btn-hi": "#1c1c1c",
+    "line": "#1f1f1f",
+    "line-hi": "#333333",
+    "text": "#d9d4cc",
+    "title": "#f4efe6",
+    "dim": "#8a857d",
+    "faint": "#5c5c5c",
+    "accent": "#e00000",
+    "accent-hi": "#ff3a3a",
+    "accent-line": "#6e0000",
+    "accent-soft": "rgba(224,0,0,.14)",
+    "good": "#8fbf6a",
+    "bad": "#ff4d4d",
+    "tip": "#000000"
+   },
+   "font": "Fira Code",
+   "size": 11.5,
+   "corners": 0,
+   "controlCorners": 0,
+   "border": 1,
+   "rowHeight": 21,
+   "titleHeight": 34,
+   "titleBar": "flat",
+   "rows": "fill",
+   "caps": true,
+   "titleFont": "Cinzel",
+   "bars": "blood",
+   "blood": {
+    "from": "#1a0000",
+    "to": "#5a0000",
+    "end": "#c00000",
+    "meFrom": "#2a0000",
+    "meTo": "#7a0000",
+    "meEnd": "#ff2020"
+   },
+   "effects": {
+    "titleSeam": [
+     "#e00000",
+     "#3a0000"
+    ],
+    "icons": "bleach"
+   },
+   "titleSpacing": 0.28,
+   "titleScale": 1.1,
+   "nameEdge": false,
+   "look": {
+    "opacity": 1,
+    "blur": 0
+   }
+  },
+  "packFonts": [],
+  "ok": true,
+  "warnings": []
+ },
+ {
+  "name": "bg url(x)",
+  "theme": {
+   "format": 1,
+   "id": "midnight",
+   "label": "Midnight",
+   "colours": {
+    "bg": "url(x)",
+    "bar": "#12151b",
+    "raise": "#1a1e26",
+    "raise-hi": "#222833",
+    "btn": "#232a35",
+    "btn-hi": "#2e3746",
+    "line": "#242a34",
+    "line-hi": "#343c49",
+    "text": "#e8eaee",
+    "title": "#f2f4f7",
+    "dim": "#8d96a5",
+    "faint": "#646d7a",
+    "accent": "#7aa2f7",
+    "accent-hi": "#a9c1ff",
+    "accent-line": "#34456a",
+    "accent-soft": "rgba(122,162,247,.13)",
+    "good": "#9ece6a",
+    "bad": "#f7768e",
+    "tip": "#0b0d11"
+   },
+   "font": "IBM Plex Sans",
+   "size": 12,
+   "corners": 10,
+   "controlCorners": 6,
+   "border": 1,
+   "rowHeight": 21,
+   "titleHeight": 32,
+   "titleBar": "flat",
+   "rows": "fill",
+   "look": {
+    "opacity": 0.94,
+    "blur": 1
+   }
+  },
+  "packFonts": [],
+  "ok": false,
+  "problems": [
+   "colours.bg: \"url(x)\" must be #rrggbb"
+  ]
+ },
+ {
+  "name": "bg var(--a)",
+  "theme": {
+   "format": 1,
+   "id": "midnight",
+   "label": "Midnight",
+   "colours": {
+    "bg": "var(--a)",
+    "bar": "#12151b",
+    "raise": "#1a1e26",
+    "raise-hi": "#222833",
+    "btn": "#232a35",
+    "btn-hi": "#2e3746",
+    "line": "#242a34",
+    "line-hi": "#343c49",
+    "text": "#e8eaee",
+    "title": "#f2f4f7",
+    "dim": "#8d96a5",
+    "faint": "#646d7a",
+    "accent": "#7aa2f7",
+    "accent-hi": "#a9c1ff",
+    "accent-line": "#34456a",
+    "accent-soft": "rgba(122,162,247,.13)",
+    "good": "#9ece6a",
+    "bad": "#f7768e",
+    "tip": "#0b0d11"
+   },
+   "font": "IBM Plex Sans",
+   "size": 12,
+   "corners": 10,
+   "controlCorners": 6,
+   "border": 1,
+   "rowHeight": 21,
+   "titleHeight": 32,
+   "titleBar": "flat",
+   "rows": "fill",
+   "look": {
+    "opacity": 0.94,
+    "blur": 1
+   }
+  },
+  "packFonts": [],
+  "ok": false,
+  "problems": [
+   "colours.bg: \"var(--a)\" must be #rrggbb"
+  ]
+ },
+ {
+  "name": "bg #1234567",
+  "theme": {
+   "format": 1,
+   "id": "midnight",
+   "label": "Midnight",
+   "colours": {
+    "bg": "#1234567",
+    "bar": "#12151b",
+    "raise": "#1a1e26",
+    "raise-hi": "#222833",
+    "btn": "#232a35",
+    "btn-hi": "#2e3746",
+    "line": "#242a34",
+    "line-hi": "#343c49",
+    "text": "#e8eaee",
+    "title": "#f2f4f7",
+    "dim": "#8d96a5",
+    "faint": "#646d7a",
+    "accent": "#7aa2f7",
+    "accent-hi": "#a9c1ff",
+    "accent-line": "#34456a",
+    "accent-soft": "rgba(122,162,247,.13)",
+    "good": "#9ece6a",
+    "bad": "#f7768e",
+    "tip": "#0b0d11"
+   },
+   "font": "IBM Plex Sans",
+   "size": 12,
+   "corners": 10,
+   "controlCorners": 6,
+   "border": 1,
+   "rowHeight": 21,
+   "titleHeight": 32,
+   "titleBar": "flat",
+   "rows": "fill",
+   "look": {
+    "opacity": 0.94,
+    "blur": 1
+   }
+  },
+  "packFonts": [],
+  "ok": false,
+  "problems": [
+   "colours.bg: \"#1234567\" must be #rrggbb"
+  ]
+ },
+ {
+  "name": "bg expression(alert(1))",
+  "theme": {
+   "format": 1,
+   "id": "midnight",
+   "label": "Midnight",
+   "colours": {
+    "bg": "expression(alert(1))",
+    "bar": "#12151b",
+    "raise": "#1a1e26",
+    "raise-hi": "#222833",
+    "btn": "#232a35",
+    "btn-hi": "#2e3746",
+    "line": "#242a34",
+    "line-hi": "#343c49",
+    "text": "#e8eaee",
+    "title": "#f2f4f7",
+    "dim": "#8d96a5",
+    "faint": "#646d7a",
+    "accent": "#7aa2f7",
+    "accent-hi": "#a9c1ff",
+    "accent-line": "#34456a",
+    "accent-soft": "rgba(122,162,247,.13)",
+    "good": "#9ece6a",
+    "bad": "#f7768e",
+    "tip": "#0b0d11"
+   },
+   "font": "IBM Plex Sans",
+   "size": 12,
+   "corners": 10,
+   "controlCorners": 6,
+   "border": 1,
+   "rowHeight": 21,
+   "titleHeight": 32,
+   "titleBar": "flat",
+   "rows": "fill",
+   "look": {
+    "opacity": 0.94,
+    "blur": 1
+   }
+  },
+  "packFonts": [],
+  "ok": false,
+  "problems": [
+   "colours.bg: \"expression(alert(1))\" must be #rrggbb"
+  ]
+ },
+ {
+  "name": "bg red",
+  "theme": {
+   "format": 1,
+   "id": "midnight",
+   "label": "Midnight",
+   "colours": {
+    "bg": "red",
+    "bar": "#12151b",
+    "raise": "#1a1e26",
+    "raise-hi": "#222833",
+    "btn": "#232a35",
+    "btn-hi": "#2e3746",
+    "line": "#242a34",
+    "line-hi": "#343c49",
+    "text": "#e8eaee",
+    "title": "#f2f4f7",
+    "dim": "#8d96a5",
+    "faint": "#646d7a",
+    "accent": "#7aa2f7",
+    "accent-hi": "#a9c1ff",
+    "accent-line": "#34456a",
+    "accent-soft": "rgba(122,162,247,.13)",
+    "good": "#9ece6a",
+    "bad": "#f7768e",
+    "tip": "#0b0d11"
+   },
+   "font": "IBM Plex Sans",
+   "size": 12,
+   "corners": 10,
+   "controlCorners": 6,
+   "border": 1,
+   "rowHeight": 21,
+   "titleHeight": 32,
+   "titleBar": "flat",
+   "rows": "fill",
+   "look": {
+    "opacity": 0.94,
+    "blur": 1
+   }
+  },
+  "packFonts": [],
+  "ok": false,
+  "problems": [
+   "colours.bg: \"red\" must be #rrggbb"
+  ]
+ },
+ {
+  "name": "upper-case hex is fine",
+  "theme": {
+   "format": 1,
+   "id": "midnight",
+   "label": "Midnight",
+   "colours": {
+    "bg": "#12151B",
+    "bar": "#12151b",
+    "raise": "#1a1e26",
+    "raise-hi": "#222833",
+    "btn": "#232a35",
+    "btn-hi": "#2e3746",
+    "line": "#242a34",
+    "line-hi": "#343c49",
+    "text": "#e8eaee",
+    "title": "#f2f4f7",
+    "dim": "#8d96a5",
+    "faint": "#646d7a",
+    "accent": "#7aa2f7",
+    "accent-hi": "#a9c1ff",
+    "accent-line": "#34456a",
+    "accent-soft": "rgba(122,162,247,.13)",
+    "good": "#9ece6a",
+    "bad": "#f7768e",
+    "tip": "#0b0d11"
+   },
+   "font": "IBM Plex Sans",
+   "size": 12,
+   "corners": 10,
+   "controlCorners": 6,
+   "border": 1,
+   "rowHeight": 21,
+   "titleHeight": 32,
+   "titleBar": "flat",
+   "rows": "fill",
+   "look": {
+    "opacity": 0.94,
+    "blur": 1
+   }
+  },
+  "packFonts": [],
+  "ok": true,
+  "warnings": []
+ },
+ {
+  "name": "accent-soft rgba with spaces",
+  "theme": {
+   "format": 1,
+   "id": "midnight",
+   "label": "Midnight",
+   "colours": {
+    "bg": "#12151b",
+    "bar": "#12151b",
+    "raise": "#1a1e26",
+    "raise-hi": "#222833",
+    "btn": "#232a35",
+    "btn-hi": "#2e3746",
+    "line": "#242a34",
+    "line-hi": "#343c49",
+    "text": "#e8eaee",
+    "title": "#f2f4f7",
+    "dim": "#8d96a5",
+    "faint": "#646d7a",
+    "accent": "#7aa2f7",
+    "accent-hi": "#a9c1ff",
+    "accent-line": "#34456a",
+    "accent-soft": "rgba(122, 162, 247, 0.13)",
+    "good": "#9ece6a",
+    "bad": "#f7768e",
+    "tip": "#0b0d11"
+   },
+   "font": "IBM Plex Sans",
+   "size": 12,
+   "corners": 10,
+   "controlCorners": 6,
+   "border": 1,
+   "rowHeight": 21,
+   "titleHeight": 32,
+   "titleBar": "flat",
+   "rows": "fill",
+   "look": {
+    "opacity": 0.94,
+    "blur": 1
+   }
+  },
+  "packFonts": [],
+  "ok": true,
+  "warnings": []
+ },
+ {
+  "name": "rgba outside accent-soft",
+  "theme": {
+   "format": 1,
+   "id": "midnight",
+   "label": "Midnight",
+   "colours": {
+    "bg": "#12151b",
+    "bar": "#12151b",
+    "raise": "#1a1e26",
+    "raise-hi": "#222833",
+    "btn": "#232a35",
+    "btn-hi": "#2e3746",
+    "line": "rgba(1,2,3,.5)",
+    "line-hi": "#343c49",
+    "text": "#e8eaee",
+    "title": "#f2f4f7",
+    "dim": "#8d96a5",
+    "faint": "#646d7a",
+    "accent": "#7aa2f7",
+    "accent-hi": "#a9c1ff",
+    "accent-line": "#34456a",
+    "accent-soft": "rgba(122,162,247,.13)",
+    "good": "#9ece6a",
+    "bad": "#f7768e",
+    "tip": "#0b0d11"
+   },
+   "font": "IBM Plex Sans",
+   "size": 12,
+   "corners": 10,
+   "controlCorners": 6,
+   "border": 1,
+   "rowHeight": 21,
+   "titleHeight": 32,
+   "titleBar": "flat",
+   "rows": "fill",
+   "look": {
+    "opacity": 0.94,
+    "blur": 1
+   }
+  },
+  "packFonts": [],
+  "ok": false,
+  "problems": [
+   "colours.line: \"rgba(1,2,3,.5)\" must be #rrggbb"
+  ]
+ },
+ {
+  "name": "accent-soft rgba out of range",
+  "theme": {
+   "format": 1,
+   "id": "midnight",
+   "label": "Midnight",
+   "colours": {
+    "bg": "#12151b",
+    "bar": "#12151b",
+    "raise": "#1a1e26",
+    "raise-hi": "#222833",
+    "btn": "#232a35",
+    "btn-hi": "#2e3746",
+    "line": "#242a34",
+    "line-hi": "#343c49",
+    "text": "#e8eaee",
+    "title": "#f2f4f7",
+    "dim": "#8d96a5",
+    "faint": "#646d7a",
+    "accent": "#7aa2f7",
+    "accent-hi": "#a9c1ff",
+    "accent-line": "#34456a",
+    "accent-soft": "rgba(300,0,0,.5)",
+    "good": "#9ece6a",
+    "bad": "#f7768e",
+    "tip": "#0b0d11"
+   },
+   "font": "IBM Plex Sans",
+   "size": 12,
+   "corners": 10,
+   "controlCorners": 6,
+   "border": 1,
+   "rowHeight": 21,
+   "titleHeight": 32,
+   "titleBar": "flat",
+   "rows": "fill",
+   "look": {
+    "opacity": 0.94,
+    "blur": 1
+   }
+  },
+  "packFonts": [],
+  "ok": false,
+  "problems": [
+   "colours.accent-soft: \"rgba(300,0,0,.5)\" must be #rrggbb or rgba(r,g,b,a)"
+  ]
+ },
+ {
+  "name": "18 colours",
+  "theme": {
+   "format": 1,
+   "id": "midnight",
+   "label": "Midnight",
+   "colours": {
+    "bg": "#12151b",
+    "bar": "#12151b",
+    "raise": "#1a1e26",
+    "raise-hi": "#222833",
+    "btn": "#232a35",
+    "btn-hi": "#2e3746",
+    "line": "#242a34",
+    "line-hi": "#343c49",
+    "text": "#e8eaee",
+    "title": "#f2f4f7",
+    "dim": "#8d96a5",
+    "faint": "#646d7a",
+    "accent": "#7aa2f7",
+    "accent-hi": "#a9c1ff",
+    "accent-line": "#34456a",
+    "accent-soft": "rgba(122,162,247,.13)",
+    "good": "#9ece6a",
+    "bad": "#f7768e"
+   },
+   "font": "IBM Plex Sans",
+   "size": 12,
+   "corners": 10,
+   "controlCorners": 6,
+   "border": 1,
+   "rowHeight": 21,
+   "titleHeight": 32,
+   "titleBar": "flat",
+   "rows": "fill",
+   "look": {
+    "opacity": 0.94,
+    "blur": 1
+   }
+  },
+  "packFonts": [],
+  "ok": false,
+  "problems": [
+   "colours: missing \"tip\""
+  ]
+ },
+ {
+  "name": "text equal to bg",
+  "theme": {
+   "format": 1,
+   "id": "midnight",
+   "label": "Midnight",
+   "colours": {
+    "bg": "#12151b",
+    "bar": "#12151b",
+    "raise": "#1a1e26",
+    "raise-hi": "#222833",
+    "btn": "#232a35",
+    "btn-hi": "#2e3746",
+    "line": "#242a34",
+    "line-hi": "#343c49",
+    "text": "#12151b",
+    "title": "#f2f4f7",
+    "dim": "#8d96a5",
+    "faint": "#646d7a",
+    "accent": "#7aa2f7",
+    "accent-hi": "#a9c1ff",
+    "accent-line": "#34456a",
+    "accent-soft": "rgba(122,162,247,.13)",
+    "good": "#9ece6a",
+    "bad": "#f7768e",
+    "tip": "#0b0d11"
+   },
+   "font": "IBM Plex Sans",
+   "size": 12,
+   "corners": 10,
+   "controlCorners": 6,
+   "border": 1,
+   "rowHeight": 21,
+   "titleHeight": 32,
+   "titleBar": "flat",
+   "rows": "fill",
+   "look": {
+    "opacity": 0.94,
+    "blur": 1
+   }
+  },
+  "packFonts": [],
+  "ok": false,
+  "problems": [
+   "contrast: text on bg is 1.0:1, needs 4.5:1",
+   "contrast: text on bar is 1.0:1, needs 4.5:1",
+   "contrast: text on raise is 1.0:1, needs 4.5:1"
+  ]
+ },
+ {
+  "name": "faint too dim",
+  "theme": {
+   "format": 1,
+   "id": "midnight",
+   "label": "Midnight",
+   "colours": {
+    "bg": "#12151b",
+    "bar": "#12151b",
+    "raise": "#1a1e26",
+    "raise-hi": "#222833",
+    "btn": "#232a35",
+    "btn-hi": "#2e3746",
+    "line": "#242a34",
+    "line-hi": "#343c49",
+    "text": "#e8eaee",
+    "title": "#f2f4f7",
+    "dim": "#8d96a5",
+    "faint": "#2a2e36",
+    "accent": "#7aa2f7",
+    "accent-hi": "#a9c1ff",
+    "accent-line": "#34456a",
+    "accent-soft": "rgba(122,162,247,.13)",
+    "good": "#9ece6a",
+    "bad": "#f7768e",
+    "tip": "#0b0d11"
+   },
+   "font": "IBM Plex Sans",
+   "size": 12,
+   "corners": 10,
+   "controlCorners": 6,
+   "border": 1,
+   "rowHeight": 21,
+   "titleHeight": 32,
+   "titleBar": "flat",
+   "rows": "fill",
+   "look": {
+    "opacity": 0.94,
+    "blur": 1
+   }
+  },
+  "packFonts": [],
+  "ok": false,
+  "problems": [
+   "contrast: faint on bg is 1.3:1, needs 3:1"
+  ]
+ },
+ {
+  "name": "font not bundled or in the pack",
+  "theme": {
+   "format": 1,
+   "id": "midnight",
+   "label": "Midnight",
+   "colours": {
+    "bg": "#12151b",
+    "bar": "#12151b",
+    "raise": "#1a1e26",
+    "raise-hi": "#222833",
+    "btn": "#232a35",
+    "btn-hi": "#2e3746",
+    "line": "#242a34",
+    "line-hi": "#343c49",
+    "text": "#e8eaee",
+    "title": "#f2f4f7",
+    "dim": "#8d96a5",
+    "faint": "#646d7a",
+    "accent": "#7aa2f7",
+    "accent-hi": "#a9c1ff",
+    "accent-line": "#34456a",
+    "accent-soft": "rgba(122,162,247,.13)",
+    "good": "#9ece6a",
+    "bad": "#f7768e",
+    "tip": "#0b0d11"
+   },
+   "font": "Nope",
+   "size": 12,
+   "corners": 10,
+   "controlCorners": 6,
+   "border": 1,
+   "rowHeight": 21,
+   "titleHeight": 32,
+   "titleBar": "flat",
+   "rows": "fill",
+   "look": {
+    "opacity": 0.94,
+    "blur": 1
+   }
+  },
+  "packFonts": [
+   "Grenze-Bold"
+  ],
+  "ok": false,
+  "problems": [
+   "font: \"Nope\" is not a bundled font or one of this pack's fonts"
+  ]
+ },
+ {
+  "name": "pack font",
+  "theme": {
+   "format": 1,
+   "id": "midnight",
+   "label": "Midnight",
+   "colours": {
+    "bg": "#12151b",
+    "bar": "#12151b",
+    "raise": "#1a1e26",
+    "raise-hi": "#222833",
+    "btn": "#232a35",
+    "btn-hi": "#2e3746",
+    "line": "#242a34",
+    "line-hi": "#343c49",
+    "text": "#e8eaee",
+    "title": "#f2f4f7",
+    "dim": "#8d96a5",
+    "faint": "#646d7a",
+    "accent": "#7aa2f7",
+    "accent-hi": "#a9c1ff",
+    "accent-line": "#34456a",
+    "accent-soft": "rgba(122,162,247,.13)",
+    "good": "#9ece6a",
+    "bad": "#f7768e",
+    "tip": "#0b0d11"
+   },
+   "font": "Grenze-Bold",
+   "size": 12,
+   "corners": 10,
+   "controlCorners": 6,
+   "border": 1,
+   "rowHeight": 21,
+   "titleHeight": 32,
+   "titleBar": "flat",
+   "rows": "fill",
+   "look": {
+    "opacity": 0.94,
+    "blur": 1
+   }
+  },
+  "packFonts": [
+   "Grenze-Bold"
+  ],
+  "ok": true,
+  "warnings": []
+ },
+ {
+  "name": "titleFont not bundled",
+  "theme": {
+   "format": 1,
+   "id": "midnight",
+   "label": "Midnight",
+   "colours": {
+    "bg": "#12151b",
+    "bar": "#12151b",
+    "raise": "#1a1e26",
+    "raise-hi": "#222833",
+    "btn": "#232a35",
+    "btn-hi": "#2e3746",
+    "line": "#242a34",
+    "line-hi": "#343c49",
+    "text": "#e8eaee",
+    "title": "#f2f4f7",
+    "dim": "#8d96a5",
+    "faint": "#646d7a",
+    "accent": "#7aa2f7",
+    "accent-hi": "#a9c1ff",
+    "accent-line": "#34456a",
+    "accent-soft": "rgba(122,162,247,.13)",
+    "good": "#9ece6a",
+    "bad": "#f7768e",
+    "tip": "#0b0d11"
+   },
+   "font": "IBM Plex Sans",
+   "size": 12,
+   "corners": 10,
+   "controlCorners": 6,
+   "border": 1,
+   "rowHeight": 21,
+   "titleHeight": 32,
+   "titleBar": "flat",
+   "rows": "fill",
+   "look": {
+    "opacity": 0.94,
+    "blur": 1
+   },
+   "titleFont": "Comic Sans MS"
+  },
+  "packFonts": [],
+  "ok": false,
+  "problems": [
+   "titleFont: \"Comic Sans MS\" is not a bundled font or one of this pack's fonts"
+  ]
+ },
+ {
+  "name": "size 40 clamps",
+  "theme": {
+   "format": 1,
+   "id": "midnight",
+   "label": "Midnight",
+   "colours": {
+    "bg": "#12151b",
+    "bar": "#12151b",
+    "raise": "#1a1e26",
+    "raise-hi": "#222833",
+    "btn": "#232a35",
+    "btn-hi": "#2e3746",
+    "line": "#242a34",
+    "line-hi": "#343c49",
+    "text": "#e8eaee",
+    "title": "#f2f4f7",
+    "dim": "#8d96a5",
+    "faint": "#646d7a",
+    "accent": "#7aa2f7",
+    "accent-hi": "#a9c1ff",
+    "accent-line": "#34456a",
+    "accent-soft": "rgba(122,162,247,.13)",
+    "good": "#9ece6a",
+    "bad": "#f7768e",
+    "tip": "#0b0d11"
+   },
+   "font": "IBM Plex Sans",
+   "size": 40,
+   "corners": 10,
+   "controlCorners": 6,
+   "border": 1,
+   "rowHeight": 21,
+   "titleHeight": 32,
+   "titleBar": "flat",
+   "rows": "fill",
+   "look": {
+    "opacity": 0.94,
+    "blur": 1
+   }
+  },
+  "packFonts": [],
+  "ok": true,
+  "warnings": [
+   "size: 40 clamped to 15"
+  ]
+ },
+ {
+  "name": "opacity 0.05 clamps",
+  "theme": {
+   "format": 1,
+   "id": "midnight",
+   "label": "Midnight",
+   "colours": {
+    "bg": "#12151b",
+    "bar": "#12151b",
+    "raise": "#1a1e26",
+    "raise-hi": "#222833",
+    "btn": "#232a35",
+    "btn-hi": "#2e3746",
+    "line": "#242a34",
+    "line-hi": "#343c49",
+    "text": "#e8eaee",
+    "title": "#f2f4f7",
+    "dim": "#8d96a5",
+    "faint": "#646d7a",
+    "accent": "#7aa2f7",
+    "accent-hi": "#a9c1ff",
+    "accent-line": "#34456a",
+    "accent-soft": "rgba(122,162,247,.13)",
+    "good": "#9ece6a",
+    "bad": "#f7768e",
+    "tip": "#0b0d11"
+   },
+   "font": "IBM Plex Sans",
+   "size": 12,
+   "corners": 10,
+   "controlCorners": 6,
+   "border": 1,
+   "rowHeight": 21,
+   "titleHeight": 32,
+   "titleBar": "flat",
+   "rows": "fill",
+   "look": {
+    "opacity": 0.05,
+    "blur": 1
+   }
+  },
+  "packFonts": [],
+  "ok": true,
+  "warnings": [
+   "look.opacity: 0.05 clamped to 0.2"
+  ]
+ },
+ {
+  "name": "unknown key",
+  "theme": {
+   "format": 1,
+   "id": "midnight",
+   "label": "Midnight",
+   "colours": {
+    "bg": "#12151b",
+    "bar": "#12151b",
+    "raise": "#1a1e26",
+    "raise-hi": "#222833",
+    "btn": "#232a35",
+    "btn-hi": "#2e3746",
+    "line": "#242a34",
+    "line-hi": "#343c49",
+    "text": "#e8eaee",
+    "title": "#f2f4f7",
+    "dim": "#8d96a5",
+    "faint": "#646d7a",
+    "accent": "#7aa2f7",
+    "accent-hi": "#a9c1ff",
+    "accent-line": "#34456a",
+    "accent-soft": "rgba(122,162,247,.13)",
+    "good": "#9ece6a",
+    "bad": "#f7768e",
+    "tip": "#0b0d11"
+   },
+   "font": "IBM Plex Sans",
+   "size": 12,
+   "corners": 10,
+   "controlCorners": 6,
+   "border": 1,
+   "rowHeight": 21,
+   "titleHeight": 32,
+   "titleBar": "flat",
+   "rows": "fill",
+   "look": {
+    "opacity": 0.94,
+    "blur": 1
+   },
+   "sparkle": true
+  },
+  "packFonts": [],
+  "ok": true,
+  "warnings": [
+   "sparkle: not a theme key (ignored)"
+  ]
+ },
+ {
+  "name": "unknown effect key",
+  "theme": {
+   "format": 1,
+   "id": "midnight",
+   "label": "Midnight",
+   "colours": {
+    "bg": "#12151b",
+    "bar": "#12151b",
+    "raise": "#1a1e26",
+    "raise-hi": "#222833",
+    "btn": "#232a35",
+    "btn-hi": "#2e3746",
+    "line": "#242a34",
+    "line-hi": "#343c49",
+    "text": "#e8eaee",
+    "title": "#f2f4f7",
+    "dim": "#8d96a5",
+    "faint": "#646d7a",
+    "accent": "#7aa2f7",
+    "accent-hi": "#a9c1ff",
+    "accent-line": "#34456a",
+    "accent-soft": "rgba(122,162,247,.13)",
+    "good": "#9ece6a",
+    "bad": "#f7768e",
+    "tip": "#0b0d11"
+   },
+   "font": "IBM Plex Sans",
+   "size": 12,
+   "corners": 10,
+   "controlCorners": 6,
+   "border": 1,
+   "rowHeight": 21,
+   "titleHeight": 32,
+   "titleBar": "flat",
+   "rows": "fill",
+   "look": {
+    "opacity": 0.94,
+    "blur": 1
+   },
+   "effects": {
+    "rainbow": 1
+   }
+  },
+  "packFonts": [],
+  "ok": true,
+  "warnings": [
+   "effects.rainbow: not a theme key (ignored)"
+  ]
+ },
+ {
+  "name": "format 2",
+  "theme": {
+   "format": 2,
+   "id": "midnight",
+   "label": "Midnight",
+   "colours": {
+    "bg": "#12151b",
+    "bar": "#12151b",
+    "raise": "#1a1e26",
+    "raise-hi": "#222833",
+    "btn": "#232a35",
+    "btn-hi": "#2e3746",
+    "line": "#242a34",
+    "line-hi": "#343c49",
+    "text": "#e8eaee",
+    "title": "#f2f4f7",
+    "dim": "#8d96a5",
+    "faint": "#646d7a",
+    "accent": "#7aa2f7",
+    "accent-hi": "#a9c1ff",
+    "accent-line": "#34456a",
+    "accent-soft": "rgba(122,162,247,.13)",
+    "good": "#9ece6a",
+    "bad": "#f7768e",
+    "tip": "#0b0d11"
+   },
+   "font": "IBM Plex Sans",
+   "size": 12,
+   "corners": 10,
+   "controlCorners": 6,
+   "border": 1,
+   "rowHeight": 21,
+   "titleHeight": 32,
+   "titleBar": "flat",
+   "rows": "fill",
+   "look": {
+    "opacity": 0.94,
+    "blur": 1
+   }
+  },
+  "packFonts": [],
+  "ok": false,
+  "problems": [
+   "format: needs a newer AxiDPS"
+  ]
+ },
+ {
+  "name": "format missing",
+  "theme": {
+   "id": "midnight",
+   "label": "Midnight",
+   "colours": {
+    "bg": "#12151b",
+    "bar": "#12151b",
+    "raise": "#1a1e26",
+    "raise-hi": "#222833",
+    "btn": "#232a35",
+    "btn-hi": "#2e3746",
+    "line": "#242a34",
+    "line-hi": "#343c49",
+    "text": "#e8eaee",
+    "title": "#f2f4f7",
+    "dim": "#8d96a5",
+    "faint": "#646d7a",
+    "accent": "#7aa2f7",
+    "accent-hi": "#a9c1ff",
+    "accent-line": "#34456a",
+    "accent-soft": "rgba(122,162,247,.13)",
+    "good": "#9ece6a",
+    "bad": "#f7768e",
+    "tip": "#0b0d11"
+   },
+   "font": "IBM Plex Sans",
+   "size": 12,
+   "corners": 10,
+   "controlCorners": 6,
+   "border": 1,
+   "rowHeight": 21,
+   "titleHeight": 32,
+   "titleBar": "flat",
+   "rows": "fill",
+   "look": {
+    "opacity": 0.94,
+    "blur": 1
+   }
+  },
+  "packFonts": [],
+  "ok": false,
+  "problems": [
+   "format: missing"
+  ]
+ },
+ {
+  "name": "label with markup",
+  "theme": {
+   "format": 1,
+   "id": "midnight",
+   "label": "<script>",
+   "colours": {
+    "bg": "#12151b",
+    "bar": "#12151b",
+    "raise": "#1a1e26",
+    "raise-hi": "#222833",
+    "btn": "#232a35",
+    "btn-hi": "#2e3746",
+    "line": "#242a34",
+    "line-hi": "#343c49",
+    "text": "#e8eaee",
+    "title": "#f2f4f7",
+    "dim": "#8d96a5",
+    "faint": "#646d7a",
+    "accent": "#7aa2f7",
+    "accent-hi": "#a9c1ff",
+    "accent-line": "#34456a",
+    "accent-soft": "rgba(122,162,247,.13)",
+    "good": "#9ece6a",
+    "bad": "#f7768e",
+    "tip": "#0b0d11"
+   },
+   "font": "IBM Plex Sans",
+   "size": 12,
+   "corners": 10,
+   "controlCorners": 6,
+   "border": 1,
+   "rowHeight": 21,
+   "titleHeight": 32,
+   "titleBar": "flat",
+   "rows": "fill",
+   "look": {
+    "opacity": 0.94,
+    "blur": 1
+   }
+  },
+  "packFonts": [],
+  "ok": false,
+  "problems": [
+   "label: must be 1-32 characters with no < or >"
+  ]
+ },
+ {
+  "name": "label too long",
+  "theme": {
+   "format": 1,
+   "id": "midnight",
+   "label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "colours": {
+    "bg": "#12151b",
+    "bar": "#12151b",
+    "raise": "#1a1e26",
+    "raise-hi": "#222833",
+    "btn": "#232a35",
+    "btn-hi": "#2e3746",
+    "line": "#242a34",
+    "line-hi": "#343c49",
+    "text": "#e8eaee",
+    "title": "#f2f4f7",
+    "dim": "#8d96a5",
+    "faint": "#646d7a",
+    "accent": "#7aa2f7",
+    "accent-hi": "#a9c1ff",
+    "accent-line": "#34456a",
+    "accent-soft": "rgba(122,162,247,.13)",
+    "good": "#9ece6a",
+    "bad": "#f7768e",
+    "tip": "#0b0d11"
+   },
+   "font": "IBM Plex Sans",
+   "size": 12,
+   "corners": 10,
+   "controlCorners": 6,
+   "border": 1,
+   "rowHeight": 21,
+   "titleHeight": 32,
+   "titleBar": "flat",
+   "rows": "fill",
+   "look": {
+    "opacity": 0.94,
+    "blur": 1
+   }
+  },
+  "packFonts": [],
+  "ok": false,
+  "problems": [
+   "label: must be 1-32 characters with no < or >"
+  ]
+ },
+ {
+  "name": "bad id",
+  "theme": {
+   "format": 1,
+   "id": "Night Sky",
+   "label": "Midnight",
+   "colours": {
+    "bg": "#12151b",
+    "bar": "#12151b",
+    "raise": "#1a1e26",
+    "raise-hi": "#222833",
+    "btn": "#232a35",
+    "btn-hi": "#2e3746",
+    "line": "#242a34",
+    "line-hi": "#343c49",
+    "text": "#e8eaee",
+    "title": "#f2f4f7",
+    "dim": "#8d96a5",
+    "faint": "#646d7a",
+    "accent": "#7aa2f7",
+    "accent-hi": "#a9c1ff",
+    "accent-line": "#34456a",
+    "accent-soft": "rgba(122,162,247,.13)",
+    "good": "#9ece6a",
+    "bad": "#f7768e",
+    "tip": "#0b0d11"
+   },
+   "font": "IBM Plex Sans",
+   "size": 12,
+   "corners": 10,
+   "controlCorners": 6,
+   "border": 1,
+   "rowHeight": 21,
+   "titleHeight": 32,
+   "titleBar": "flat",
+   "rows": "fill",
+   "look": {
+    "opacity": 0.94,
+    "blur": 1
+   }
+  },
+  "packFonts": [],
+  "ok": false,
+  "problems": [
+   "id: \"Night Sky\" must be 1-32 characters of a-z 0-9 -"
+  ]
+ },
+ {
+  "name": "bad titleBar",
+  "theme": {
+   "format": 1,
+   "id": "midnight",
+   "label": "Midnight",
+   "colours": {
+    "bg": "#12151b",
+    "bar": "#12151b",
+    "raise": "#1a1e26",
+    "raise-hi": "#222833",
+    "btn": "#232a35",
+    "btn-hi": "#2e3746",
+    "line": "#242a34",
+    "line-hi": "#343c49",
+    "text": "#e8eaee",
+    "title": "#f2f4f7",
+    "dim": "#8d96a5",
+    "faint": "#646d7a",
+    "accent": "#7aa2f7",
+    "accent-hi": "#a9c1ff",
+    "accent-line": "#34456a",
+    "accent-soft": "rgba(122,162,247,.13)",
+    "good": "#9ece6a",
+    "bad": "#f7768e",
+    "tip": "#0b0d11"
+   },
+   "font": "IBM Plex Sans",
+   "size": 12,
+   "corners": 10,
+   "controlCorners": 6,
+   "border": 1,
+   "rowHeight": 21,
+   "titleHeight": 32,
+   "titleBar": "glow",
+   "rows": "fill",
+   "look": {
+    "opacity": 0.94,
+    "blur": 1
+   }
+  },
+  "packFonts": [],
+  "ok": false,
+  "problems": [
+   "titleBar: \"glow\" must be fill, flat or line"
+  ]
+ },
+ {
+  "name": "size not a number",
+  "theme": {
+   "format": 1,
+   "id": "midnight",
+   "label": "Midnight",
+   "colours": {
+    "bg": "#12151b",
+    "bar": "#12151b",
+    "raise": "#1a1e26",
+    "raise-hi": "#222833",
+    "btn": "#232a35",
+    "btn-hi": "#2e3746",
+    "line": "#242a34",
+    "line-hi": "#343c49",
+    "text": "#e8eaee",
+    "title": "#f2f4f7",
+    "dim": "#8d96a5",
+    "faint": "#646d7a",
+    "accent": "#7aa2f7",
+    "accent-hi": "#a9c1ff",
+    "accent-line": "#34456a",
+    "accent-soft": "rgba(122,162,247,.13)",
+    "good": "#9ece6a",
+    "bad": "#f7768e",
+    "tip": "#0b0d11"
+   },
+   "font": "IBM Plex Sans",
+   "size": "12",
+   "corners": 10,
+   "controlCorners": 6,
+   "border": 1,
+   "rowHeight": 21,
+   "titleHeight": 32,
+   "titleBar": "flat",
+   "rows": "fill",
+   "look": {
+    "opacity": 0.94,
+    "blur": 1
+   }
+  },
+  "packFonts": [],
+  "ok": false,
+  "problems": [
+   "size: must be a number"
+  ]
+ },
+ {
+  "name": "blood without blood bars",
+  "theme": {
+   "format": 1,
+   "id": "midnight",
+   "label": "Midnight",
+   "colours": {
+    "bg": "#12151b",
+    "bar": "#12151b",
+    "raise": "#1a1e26",
+    "raise-hi": "#222833",
+    "btn": "#232a35",
+    "btn-hi": "#2e3746",
+    "line": "#242a34",
+    "line-hi": "#343c49",
+    "text": "#e8eaee",
+    "title": "#f2f4f7",
+    "dim": "#8d96a5",
+    "faint": "#646d7a",
+    "accent": "#7aa2f7",
+    "accent-hi": "#a9c1ff",
+    "accent-line": "#34456a",
+    "accent-soft": "rgba(122,162,247,.13)",
+    "good": "#9ece6a",
+    "bad": "#f7768e",
+    "tip": "#0b0d11"
+   },
+   "font": "IBM Plex Sans",
+   "size": 12,
+   "corners": 10,
+   "controlCorners": 6,
+   "border": 1,
+   "rowHeight": 21,
+   "titleHeight": 32,
+   "titleBar": "flat",
+   "rows": "fill",
+   "look": {
+    "opacity": 0.94,
+    "blur": 1
+   },
+   "blood": {
+    "from": "#1a0000",
+    "to": "#5a0000",
+    "end": "#c00000",
+    "meFrom": "#2a0000",
+    "meTo": "#7a0000",
+    "meEnd": "#ff2020"
+   }
+  },
+  "packFonts": [],
+  "ok": false,
+  "problems": [
+   "blood: only with bars \"blood\""
+  ]
+ },
+ {
+  "name": "blood bars, derived stops",
+  "about": "Blood stops left out: derived from accent and accent-line (theme.rs, blood_from), then checked.",
+  "theme": {
+   "format": 1,
+   "id": "midnight",
+   "label": "Midnight",
+   "colours": {
+    "bg": "#12151b",
+    "bar": "#12151b",
+    "raise": "#1a1e26",
+    "raise-hi": "#222833",
+    "btn": "#232a35",
+    "btn-hi": "#2e3746",
+    "line": "#242a34",
+    "line-hi": "#343c49",
+    "text": "#e8eaee",
+    "title": "#f2f4f7",
+    "dim": "#8d96a5",
+    "faint": "#646d7a",
+    "accent": "#e00000",
+    "accent-hi": "#a9c1ff",
+    "accent-line": "#6e0000",
+    "accent-soft": "rgba(122,162,247,.13)",
+    "good": "#9ece6a",
+    "bad": "#f7768e",
+    "tip": "#0b0d11"
+   },
+   "font": "IBM Plex Sans",
+   "size": 12,
+   "corners": 10,
+   "controlCorners": 6,
+   "border": 1,
+   "rowHeight": 21,
+   "titleHeight": 32,
+   "titleBar": "flat",
+   "rows": "fill",
+   "look": {
+    "opacity": 0.94,
+    "blur": 1
+   },
+   "bars": "blood"
+  },
+  "packFonts": [],
+  "ok": true,
+  "warnings": []
+ },
+ {
+  "name": "blood bars on a light theme",
+  "about": "Derived stops from a pale accent-line: white can't be read on them.",
+  "theme": {
+   "format": 1,
+   "id": "frost",
+   "label": "Frost",
+   "colours": {
+    "bg": "#f5f7fa",
+    "bar": "#e8ecf2",
+    "raise": "#e9edf3",
+    "raise-hi": "#dfe5ee",
+    "btn": "#e2e7ee",
+    "btn-hi": "#d4dbe5",
+    "line": "#cdd5df",
+    "line-hi": "#b5c0ce",
+    "text": "#1d2430",
+    "title": "#2e3747",
+    "dim": "#5c6878",
+    "faint": "#808b9a",
+    "accent": "#2f6fdb",
+    "accent-hi": "#1d55b5",
+    "accent-line": "#a9c2ee",
+    "accent-soft": "rgba(47,111,219,.12)",
+    "good": "#2f8a3e",
+    "bad": "#c8324a",
+    "tip": "#ffffff"
+   },
+   "font": "Lato",
+   "size": 12.5,
+   "corners": 10,
+   "controlCorners": 6,
+   "border": 1,
+   "rowHeight": 20,
+   "titleHeight": 30,
+   "titleBar": "flat",
+   "rows": "line",
+   "look": {
+    "opacity": 0.8,
+    "blur": 2
+   },
+   "bars": "blood"
+  },
+  "packFonts": [],
+  "ok": false,
+  "problems": [
+   "contrast: text on blood.from is 1.1:1, needs 4.5:1",
+   "contrast: white on blood.meTo is 1.4:1, needs 4.5:1"
+  ]
+ },
+ {
+  "name": "explicit blood too bright",
+  "theme": {
+   "format": 1,
+   "id": "midnight",
+   "label": "Midnight",
+   "colours": {
+    "bg": "#12151b",
+    "bar": "#12151b",
+    "raise": "#1a1e26",
+    "raise-hi": "#222833",
+    "btn": "#232a35",
+    "btn-hi": "#2e3746",
+    "line": "#242a34",
+    "line-hi": "#343c49",
+    "text": "#e8eaee",
+    "title": "#f2f4f7",
+    "dim": "#8d96a5",
+    "faint": "#646d7a",
+    "accent": "#7aa2f7",
+    "accent-hi": "#a9c1ff",
+    "accent-line": "#34456a",
+    "accent-soft": "rgba(122,162,247,.13)",
+    "good": "#9ece6a",
+    "bad": "#f7768e",
+    "tip": "#0b0d11"
+   },
+   "font": "IBM Plex Sans",
+   "size": 12,
+   "corners": 10,
+   "controlCorners": 6,
+   "border": 1,
+   "rowHeight": 21,
+   "titleHeight": 32,
+   "titleBar": "flat",
+   "rows": "fill",
+   "look": {
+    "opacity": 0.94,
+    "blur": 1
+   },
+   "bars": "blood",
+   "blood": {
+    "from": "#1a0000",
+    "to": "#5a0000",
+    "end": "#c00000",
+    "meFrom": "#2a0000",
+    "meTo": "#ff8080",
+    "meEnd": "#ff2020"
+   }
+  },
+  "packFonts": [],
+  "ok": false,
+  "problems": [
+   "contrast: white on blood.meTo is 2.4:1, needs 4.5:1"
+  ]
+ },
+ {
+  "name": "edgeGlow with 4 colours",
+  "theme": {
+   "format": 1,
+   "id": "midnight",
+   "label": "Midnight",
+   "colours": {
+    "bg": "#12151b",
+    "bar": "#12151b",
+    "raise": "#1a1e26",
+    "raise-hi": "#222833",
+    "btn": "#232a35",
+    "btn-hi": "#2e3746",
+    "line": "#242a34",
+    "line-hi": "#343c49",
+    "text": "#e8eaee",
+    "title": "#f2f4f7",
+    "dim": "#8d96a5",
+    "faint": "#646d7a",
+    "accent": "#7aa2f7",
+    "accent-hi": "#a9c1ff",
+    "accent-line": "#34456a",
+    "accent-soft": "rgba(122,162,247,.13)",
+    "good": "#9ece6a",
+    "bad": "#f7768e",
+    "tip": "#0b0d11"
+   },
+   "font": "IBM Plex Sans",
+   "size": 12,
+   "corners": 10,
+   "controlCorners": 6,
+   "border": 1,
+   "rowHeight": 21,
+   "titleHeight": 32,
+   "titleBar": "flat",
+   "rows": "fill",
+   "look": {
+    "opacity": 0.94,
+    "blur": 1
+   },
+   "effects": {
+    "edgeGlow": [
+     "#ffffff",
+     "#ffffff",
+     "#ffffff",
+     "#ffffff"
+    ]
+   }
+  },
+  "packFonts": [],
+  "ok": false,
+  "problems": [
+   "effects.edgeGlow: must be 1-3 #rrggbb colours"
+  ]
+ },
+ {
+  "name": "meName not a token",
+  "theme": {
+   "format": 1,
+   "id": "midnight",
+   "label": "Midnight",
+   "colours": {
+    "bg": "#12151b",
+    "bar": "#12151b",
+    "raise": "#1a1e26",
+    "raise-hi": "#222833",
+    "btn": "#232a35",
+    "btn-hi": "#2e3746",
+    "line": "#242a34",
+    "line-hi": "#343c49",
+    "text": "#e8eaee",
+    "title": "#f2f4f7",
+    "dim": "#8d96a5",
+    "faint": "#646d7a",
+    "accent": "#7aa2f7",
+    "accent-hi": "#a9c1ff",
+    "accent-line": "#34456a",
+    "accent-soft": "rgba(122,162,247,.13)",
+    "good": "#9ece6a",
+    "bad": "#f7768e",
+    "tip": "#0b0d11"
+   },
+   "font": "IBM Plex Sans",
+   "size": 12,
+   "corners": 10,
+   "controlCorners": 6,
+   "border": 1,
+   "rowHeight": 21,
+   "titleHeight": 32,
+   "titleBar": "flat",
+   "rows": "fill",
+   "look": {
+    "opacity": 0.94,
+    "blur": 1
+   },
+   "meName": "gold"
+  },
+  "packFonts": [],
+  "ok": false,
+  "problems": [
+   "meName: \"gold\" is not a colour name"
+  ]
+ }
+]

@@ -90,7 +90,8 @@ class BuildIndexTests(unittest.TestCase):
             "url": "https://github.com/darkharasho/axidps-plugins/releases/download/"
                    "someone.card@1.0.0/someone.card-1.0.0.zip",
             "sha256": lib.sha256_hex(self.zip), "tree": lib.tree_hash(self.files),
-            "permissions": ["fight", "world"], "network": ["api.example.com"], "api": 1})
+            "permissions": ["fight", "world"], "network": ["api.example.com"], "api": 1,
+            "contents": {"windows": 1, "cursors": 0, "fonts": 0, "themes": []}})
         self.assertTrue(v["url"].startswith(lib.PACKAGE_PREFIX))
         # 1.1.0 has no mirrored zip yet: left out, with a warning.
         self.assertTrue(any("1.1.0" in w for w in warnings), warnings)
@@ -310,6 +311,83 @@ class MediaTests(unittest.TestCase):
     def test_http_fetch_only_goes_to_raw_githubusercontent(self):
         with self.assertRaises(build_index.FetchError):
             build_index.http_fetch("https://example.com/x.png", 10)
+
+
+class ThemePackIndexTests(unittest.TestCase):
+    def setUp(self):
+        self.r = Registry(self)
+        t = json.loads(json.dumps(json.load(open(os.path.join(os.path.dirname(
+            os.path.abspath(__file__)), "theme-fixtures.json")))[0]["theme"]))
+        t.update(id="night", label="Night", font="Grenze-Bold")
+        self.theme = t
+        self.manifest = {"id": "someone.card", "name": "Night", "version": "1.0.0", "api": 2,
+                         "windows": [], "themes": ["themes/night.json"],
+                         "fonts": ["fonts/Grenze-Bold.woff2"]}
+        self.files = [("axidps-plugin.json", json.dumps(self.manifest).encode()),
+                      ("themes/night.json", json.dumps(t).encode()),
+                      ("fonts/Grenze-Bold.woff2", b"wOF2" + bytes(64))]
+
+    def entry(self, **fields):
+        self.r.entry(dict(ENTRY, **fields))
+        self.r.package("someone.card", "1.0.0", self.files)
+        index, warnings = self.r.build()
+        # The Registry stub's revoked.json isn't signed; that warning is not what these test.
+        return index, [w for w in warnings if not w.startswith("revoked.json")]
+
+    def test_build_index_contents(self):
+        index, warnings = self.entry()
+        self.assertEqual(warnings, [])
+        [listing] = index["plugins"]
+        self.assertEqual(listing["icon"], "palette")
+        [v] = listing["versions"]
+        self.assertEqual(v["api"], 2)
+        self.assertEqual(v["contents"], {"windows": 0, "cursors": 0, "fonts": 1,
+                                         "themes": [self.theme]})
+
+    def test_icon_fallbacks(self):
+        index, _ = self.entry(icon="sparkles")
+        self.assertEqual(index["plugins"][0]["icon"], "sparkles")
+        m = dict(self.manifest, themes=[], fonts=[], cursors=["c.png"])
+        self.files = [("axidps-plugin.json", json.dumps(m).encode()), ("c.png", b"x")]
+        index, _ = self.entry()
+        self.assertEqual(index["plugins"][0]["icon"], "mouse-pointer")
+        self.assertEqual(index["plugins"][0]["versions"][0]["contents"],
+                         {"windows": 0, "cursors": 1, "fonts": 0, "themes": []})
+
+    def test_a_bad_theme_keeps_the_version_out(self):
+        self.theme["colours"]["bg"] = "url(x)"
+        self.files[1] = ("themes/night.json", json.dumps(self.theme).encode())
+        index, warnings = self.entry()
+        self.assertEqual(index["plugins"], [])
+        self.assertTrue(any('themes: "themes/night.json": colours.bg' in w for w in warnings), warnings)
+
+    def test_cursor_media(self):
+        cur = b"\0\0\2\0 a cursor file"
+        png = b"\x89PNG\r\n\x1a\nraw"
+        m = dict(self.manifest, themes=[], fonts=[], cursors=["cur/a.cur", "cur/b.png"])
+        self.files = [("axidps-plugin.json", json.dumps(m).encode()), ("cur/a.cur", cur),
+                      ("cur/b.png", png)]
+        base = lib.RAW_PREFIX + "someone/card/v1.0.0/"
+        self.r.remote[base + "cur/a.cur"] = cur
+        self.r.remote[base + "cur/b.png"] = png
+        index, warnings = self.entry()
+        self.assertEqual(warnings, [])
+        self.assertEqual(index["plugins"][0]["cursor_media"], [
+            {"url": base + "cur/a.cur", "sha256": lib.sha256_hex(cur), "size": len(cur)},
+            {"url": base + "cur/b.png", "sha256": lib.sha256_hex(png), "size": len(png)}])
+
+    def test_cursor_media_is_at_most_six(self):
+        names = [f"c{i}.png" for i in range(8)]
+        m = dict(self.manifest, themes=[], fonts=[], cursors=names)
+        self.files = [("axidps-plugin.json", json.dumps(m).encode())] + [(n, b"x") for n in names]
+        for n in names:
+            self.r.remote[lib.RAW_PREFIX + "someone/card/v1.0.0/" + n] = b"\x89PNG"
+        index, _ = self.entry()
+        self.assertEqual(len(index["plugins"][0]["cursor_media"]), 6)
+
+    def test_no_cursor_media_for_a_plugin_without_cursors(self):
+        index, _ = self.entry()
+        self.assertNotIn("cursor_media", index["plugins"][0])
 
 
 class IndexFixtureTests(unittest.TestCase):

@@ -624,3 +624,146 @@ class SignedShapeTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ThemeTests(unittest.TestCase):
+    def fixtures(self):
+        with open(os.path.join(HERE, "theme-fixtures.json"), "rb") as f:
+            return json.load(f)
+
+    def test_theme_fixtures(self):
+        cases = self.fixtures()
+        self.assertEqual(len(cases), 41)
+        for c in cases:
+            got = lib.check_theme(json.dumps(c["theme"]).encode(), c["packFonts"])
+            self.assertEqual(got["ok"], c["ok"], c["name"])
+            if c["ok"]:
+                self.assertEqual(got["problems"], [], c["name"])
+                self.assertEqual(got["warnings"], c["warnings"], c["name"])
+            else:
+                self.assertEqual(got["problems"], c["problems"], c["name"])
+
+    def good(self):
+        return json.loads(json.dumps(self.fixtures()[0]["theme"]))
+
+    def check(self, t, fonts=()):
+        return lib.check_theme(json.dumps(t).encode(), list(fonts))
+
+    def test_rulings(self):
+        t = self.good()
+        t.update(zeta=1, alpha=2, size=40.5)
+        t["effects"] = {"rainbow": 1, "aaa": 2}
+        got = self.check(t)
+        self.assertTrue(got["ok"])
+        self.assertEqual(got["warnings"], [
+            "size: 40.5 clamped to 15", "effects.aaa: not a theme key (ignored)",
+            "effects.rainbow: not a theme key (ignored)", "alpha: not a theme key (ignored)",
+            "zeta: not a theme key (ignored)"])
+        self.assertEqual(got["theme"]["size"], 15)
+        t = self.good()
+        t["format"] = 1.0
+        self.assertEqual(self.check(t)["problems"], ["format: must be 1"])
+        t["format"] = True
+        self.assertEqual(self.check(t)["problems"], ["format: must be 1"])
+        t = self.good()
+        t["label"] = "\u00e9" * 32  # 32 code points, 64 bytes
+        self.assertTrue(self.check(t)["ok"])
+        t["label"] = "\u00e9" * 33
+        self.assertFalse(self.check(t)["ok"])
+
+    def test_normalized(self):
+        t = self.good()
+        t["colours"]["bg"] = "#12151B"
+        t["sparkle"] = True
+        got = self.check(t)["theme"]
+        self.assertEqual(got["colours"]["bg"], "#12151b")
+        self.assertNotIn("sparkle", got)
+        self.assertNotIn("blood", got)
+
+    def test_not_json_and_too_big(self):
+        self.assertEqual(lib.check_theme(b"[1]", [])["problems"], ["theme: must be a JSON object"])
+        self.assertTrue(lib.check_theme(b"{", [])["problems"][0].startswith("theme: not valid JSON"))
+        self.assertEqual(lib.check_theme(b" " * 9000, [])["problems"],
+                         ["theme: 9000 bytes, at most 8192"])
+
+    def test_contrast_and_blood(self):
+        self.assertEqual(round(lib.contrast("#000000", "#ffffff"), 1), 21.0)
+        self.assertAlmostEqual(lib.contrast("#777777", "#ffffff"), 4.48, delta=0.01)
+        b = lib.blood_from("#e00000", "#6e0000")
+        self.assertEqual([b[k] for k in ("from", "to", "end", "meFrom", "meTo", "meEnd")],
+                         ["#1c0000", "#580000", "#be0000", "#2c0000", "#790000", "#e42020"])
+
+    def test_fonts(self):
+        self.assertEqual(lib.font_family("fonts/Grenze-Bold.woff2"), "Grenze-Bold")
+        self.assertEqual(lib.font_family("Lato.ttf"), "Lato")
+        self.assertEqual(lib.sniff_font(b"wOF2...."), "woff2")
+        self.assertEqual(lib.sniff_font(bytes([0, 1, 0, 0, 9])), "ttf")
+        self.assertEqual(lib.sniff_font(b"true...."), "ttf")
+        self.assertIsNone(lib.sniff_font(b"wOFF...."))
+        self.assertIsNone(lib.sniff_font(b"ab"))
+
+    def pack(self, edit=None, files=None):
+        m = {"id": "someone.dark", "name": "Dark", "version": "1.0.0", "api": 2,
+             "windows": [], "themes": ["themes/night.json"]}
+        if edit:
+            edit(m)
+        t = self.good()
+        t["id"], t["label"] = "night", "Night"
+        fs = {"themes/night.json": json.dumps(t).encode()}
+        fs.update(files or {})
+        return m, fs
+
+    def manifest(self, edit=None, files=None):
+        m, fs = self.pack(edit, files)
+        return lib.manifest_problems(json.dumps(m).encode(), fs)
+
+    def test_theme_pack_manifest(self):
+        got, problems = self.manifest()
+        self.assertEqual(problems, [])
+        self.assertEqual((got["themes"], got["fonts"], got["windows"]), (["themes/night.json"], [], []))
+        _, problems = self.manifest(lambda m: m.update(api=1))
+        self.assertEqual(problems, ['themes: a theme pack needs "api": 2'])
+        _, problems = self.manifest(lambda m: m.update(api=1, fonts=["a.ttf"], themes=[]))
+        self.assertIn('fonts: a theme pack needs "api": 2', problems)
+        _, problems = self.manifest(lambda m: m.update(api=3))
+        self.assertEqual(problems[0], "needs a newer axidps") if problems else None
+        # No windows, themes or cursors: still refused.
+        _, problems = self.manifest(lambda m: m.update(themes=[]))
+        self.assertEqual(problems, ["windows: 0 given, at least 1"])
+
+    def test_theme_and_font_lists(self):
+        _, p = self.manifest(lambda m: m.update(themes=[f"t{i}.json" for i in range(9)]))
+        self.assertIn("themes: 9 given, at most 8", p)
+        for bad, why in ((["../x.json"], "must be a path inside the plugin folder"),
+                         (["a.txt"], "must be a .json file"),
+                         (["a.json", "a.json"], "is listed twice")):
+            _, p = self.manifest(lambda m: m.update(themes=bad))
+            self.assertTrue(any(x.startswith("themes: ") and why in x for x in p), (bad, p))
+        _, p = self.manifest(lambda m: m.update(fonts=[f"f{i}.ttf" for i in range(5)]))
+        self.assertIn("fonts: 5 given, at most 4", p)
+        _, p = self.manifest(lambda m: m.update(fonts=["a.otf"]))
+        self.assertIn('fonts: "a.otf" must be a .woff2 or .ttf file', p)
+
+    def test_pack_content(self):
+        m, fs = self.pack(lambda m: m.update(fonts=["fonts/Grenze-Bold.woff2"]),
+                          {"fonts/Grenze-Bold.woff2": b"wOF2" + bytes(100)})
+        t = json.loads(fs["themes/night.json"])
+        t["font"] = "Grenze-Bold"
+        fs["themes/night.json"] = json.dumps(t).encode()
+        man, _ = lib.manifest_problems(json.dumps(m).encode(), fs)
+        problems, warnings, themes = lib.pack_content(man, fs)
+        self.assertEqual((problems, warnings), ([], []))
+        self.assertEqual([x["id"] for x in themes], ["night"])
+        # Each failure names the file.
+        fs["fonts/Grenze-Bold.woff2"] = b"nope"
+        self.assertEqual(lib.pack_content(man, fs)[0][0], 'fonts: "fonts/Grenze-Bold.woff2" is not a font file')
+        fs["fonts/Grenze-Bold.woff2"] = b"wOF2" + bytes(512 * 1024)
+        self.assertEqual(lib.pack_content(man, fs)[0][0],
+                         'fonts: "fonts/Grenze-Bold.woff2" is 513 KB, at most 512 KB')
+        del fs["themes/night.json"]
+        self.assertIn('themes: "themes/night.json" is not a file in the plugin',
+                      lib.pack_content(man, fs)[0])
+        t["colours"]["bg"] = "url(x)"
+        fs["themes/night.json"] = json.dumps(t).encode()
+        self.assertIn('themes: "themes/night.json": colours.bg: "url(x)" must be #rrggbb',
+                      lib.pack_content(man, fs)[0])

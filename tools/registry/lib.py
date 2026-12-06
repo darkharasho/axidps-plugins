@@ -7,6 +7,7 @@ import base64
 import hashlib
 import io
 import json
+import math
 import os
 import re
 import subprocess
@@ -20,7 +21,8 @@ MAX_FILES = 500
 MAX_MANIFEST_BYTES = 64 * 1024
 # The overlay downloads at most this many bytes of a package zip.
 ZIP_CAP = MAX_UNPACKED + 1024 * 1024
-SUPPORTED_API = 1
+# manifest.rs api rules (lib.rs MAX_API = 2): api 2 adds theme packs (`themes`, `fonts`).
+SUPPORTED_API = {1, 2}
 INDEX_PREFIX = b"axidps-index-v1\n"
 KINDS = ("approval", "pass", "revoked", "standing")
 REGISTRY = "darkharasho/axidps-plugins"
@@ -485,7 +487,7 @@ def manifest_problems(data, files):
     elif isinstance(a, float) or not 0 <= a <= 2**32 - 1:
         out.append("api: must be a whole number")
     else:
-        api, newer_api = a, a != SUPPORTED_API
+        api, newer_api = a, a not in SUPPORTED_API
     permissions = _str_list(o, "permissions", out)
     for p in permissions:
         if p in PRIVILEGED:
@@ -499,6 +501,8 @@ def manifest_problems(data, files):
                        "(HTTPS only, no scheme, port or path; not an IP address, localhost "
                        "or a local-network name)")
     cursors = _cursors(o, out)
+    themes = _content_list(o, "themes", api, MAX_THEMES, (".json",), out)
+    fonts = _content_list(o, "fonts", api, MAX_FONTS, (".woff2", ".ttf"), out)
     windows = []
     w = o.get("windows")
     if "windows" not in o:
@@ -506,8 +510,8 @@ def manifest_problems(data, files):
     elif not isinstance(w, list):
         out.append("windows: must be a list")
     else:
-        # A cursor pack may have no window of its own.
-        if (not w and not cursors) or len(w) > 4:
+        # A cursor or theme pack may have no window of its own.
+        if (not w and not cursors and not themes) or len(w) > 4:
             out.append(f"windows: {len(w)} given, {'at least 1' if not w else 'at most 4'}")
         for i, x in enumerate(w):
             win = _window(x, i, out)
@@ -558,7 +562,441 @@ def manifest_problems(data, files):
     return {"id": mid, "name": name, "version": version, "author": author, "api": api,
             "permissions": permissions, "network": network, "windows": windows,
             "hotkeys": hotkeys, "channels": channels, "gw2api": gw2api,
-            "cursors": cursors}, []
+            "cursors": cursors, "themes": themes, "fonts": fonts}, []
+
+
+# ---------------------------------------------------------------- theme packs (theme.rs)
+
+# The colour tokens a theme sets, in `ui.js` TOKENS order.
+TOKENS = ("bg", "bar", "raise", "raise-hi", "btn", "btn-hi", "line", "line-hi", "text", "title",
+          "dim", "faint", "accent", "accent-hi", "accent-line", "accent-soft", "good", "bad", "tip")
+# Fonts AxiDPS ships, usable by any theme. `system` is the platform's UI font.
+BUNDLED_FONTS = ("IBM Plex Sans", "Fira Code", "Lato", "Cinzel", "system")
+THEME_FORMAT = 1
+MAX_THEMES = 8
+MAX_FONTS = 4
+MAX_FONT_BYTES = 512 * 1024
+MAX_FONTS_BYTES = 1024 * 1024
+MAX_THEME_BYTES = 8 * 1024
+TEXT_CONTRAST = 4.5
+FAINT_CONTRAST = 3.0
+_THEME_KEYS = ("format", "id", "label", "colours", "font", "titleFont", "size", "corners",
+               "controlCorners", "border", "rowHeight", "titleHeight", "titleBar", "rows", "caps",
+               "bars", "blood", "effects", "titleSpacing", "titleScale", "meName", "nameEdge",
+               "look")
+_NUMBERS = (("size", 10, 15), ("corners", 0, 16), ("controlCorners", 0, 10), ("border", 0, 2),
+            ("rowHeight", 16, 26), ("titleHeight", 22, 40), ("titleSpacing", 0, 0.4),
+            ("titleScale", 0.8, 1.4))
+_BLOOD = ("from", "to", "end", "meFrom", "meTo", "meEnd")
+_EFFECTS = ("windowLight", "edgeGlow", "titleSeam", "icons")
+_HEX = re.compile(r"#[0-9a-fA-F]{6}", re.ASCII)
+
+
+def _is_num(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def _hex_colour(s):
+    return s.lower() if isinstance(s, str) and _HEX.fullmatch(s) else None
+
+
+def _rgba_colour(s):
+    """`rgba(r,g,b,a)`: r, g, b 0-255 and a 0-1, spaces allowed around each part; written back
+    without the spaces."""
+    if not (s.startswith("rgba(") and s.endswith(")")):
+        return None
+    parts = [x.strip() for x in s[5:-1].split(",")]
+    if len(parts) != 4:
+        return None
+    r, g, b, a = parts
+    for c in (r, g, b):
+        if not (1 <= len(c) <= 3 and re.fullmatch(r"[0-9]+", c, re.ASCII)) or int(c) > 255:
+            return None
+    digits = sum(ch in "0123456789" for ch in a)
+    dots = a.count(".")
+    if digits == 0 or dots > 1 or digits + dots != len(a) or a.endswith("."):
+        return None
+    return f"rgba({r},{g},{b},{a})" if 0.0 <= float(a) <= 1.0 else None
+
+
+def _rgb(h):
+    def ch(i):
+        try:
+            return int(h[i:i + 2], 16)
+        except ValueError:
+            return 0
+    return [ch(1), ch(3), ch(5)]
+
+
+def _hexs(c):
+    return "#{:02x}{:02x}{:02x}".format(*c)
+
+
+def _luminance(h):
+    def lin(c):
+        c = c / 255.0
+        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+    r, g, b = _rgb(h)
+    return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+
+
+def contrast(a, b):
+    """The WCAG contrast ratio of two `#rrggbb` colours, from 1 to 21."""
+    x, y = _luminance(a), _luminance(b)
+    return (max(x, y) + 0.05) / (min(x, y) + 0.05)
+
+
+def blood_from(accent, accent_line):
+    """theme.rs `blood_from`: the blood row bar stops of a theme that leaves `blood` out."""
+    a, l = _rgb(accent), _rgb(accent_line)
+
+    def rnd(x):
+        return min(255, math.floor(x + 0.5))
+
+    def scale(c, k):
+        return _hexs([rnd(x * k) for x in c])
+    return {"from": scale(l, 0.25), "to": scale(l, 0.8), "end": scale(a, 0.85),
+            "meFrom": scale(l, 0.4), "meTo": scale(l, 1.1),
+            "meEnd": _hexs([rnd(x + (255 - x) * 0.125) for x in a])}
+
+
+def font_family(path):
+    """The family name of a pack font: its file name without the extension."""
+    name = re.split(r"[/\\]", path)[-1]
+    i = name.rfind(".")
+    return name[:i] if i > 0 else name
+
+
+def sniff_font(data):
+    """What a font file really is, from its first bytes: "woff2", "ttf" or None."""
+    head = bytes(data[:4])
+    if head == b"wOF2":
+        return "woff2"
+    if head in (b"\0\1\0\0", b"true"):
+        return "ttf"
+    return None
+
+
+def _json_num(x):
+    """Whole numbers stay integers in the JSON, so 15 doesn't come out as 15.0."""
+    return int(x) if float(x).is_integer() and abs(x) < 1e15 else x
+
+
+def _clamp(k, v, lo, hi, out, warn):
+    if not _is_num(v):
+        out.append(f"{k}: must be a number")
+        return None
+    c = min(max(v, lo), hi)
+    if c == v:
+        return v
+    c = _json_num(c)
+    warn.append(f"{k}: {json.dumps(v)} clamped to {json.dumps(c)}")
+    return c
+
+
+def _choice(k, v, choices, out):
+    lst = f"{', '.join(choices[:-1])} or {choices[-1]}"
+    if isinstance(v, str) and v in choices:
+        return v
+    out.append(f'{k}: "{v}" must be {lst}' if isinstance(v, str) else f"{k}: must be {lst}")
+    return None
+
+
+def _unknown(o, ctx, known, warn):
+    for k in sorted(o):
+        if k not in known:
+            warn.append(f"{ctx}{k}: not a theme key (ignored)")
+
+
+def _hex_field(k, v, out):
+    if isinstance(v, str):
+        h = _hex_colour(v)
+        if h is None:
+            out.append(f'{k}: "{v}" must be #rrggbb')
+        return h
+    out.append(f"{k}: must be #rrggbb")
+    return None
+
+
+def _theme_colours(v, out, warn):
+    if v is None:
+        out.append("colours: missing")
+        return None
+    if not isinstance(v, dict):
+        out.append("colours: must be an object")
+        return None
+    before = len(out)
+    c = {}
+    for k in TOKENS:
+        s = v.get(k)
+        if k not in v:
+            out.append(f'colours: missing "{k}"')
+        elif isinstance(s, str):
+            h = _hex_colour(s)
+            if h is not None:
+                c[k] = h
+            elif k == "accent-soft":
+                r = _rgba_colour(s)
+                if r is None:
+                    out.append(f'colours.{k}: "{s}" must be #rrggbb or rgba(r,g,b,a)')
+                else:
+                    c[k] = r
+            else:
+                out.append(f'colours.{k}: "{s}" must be #rrggbb')
+        else:
+            out.append(f"colours.{k}: must be a string")
+    _unknown(v, "colours.", TOKENS, warn)
+    return c if len(out) == before else None
+
+
+def _theme_blood(v, out, warn):
+    if not isinstance(v, dict):
+        out.append("blood: must be an object")
+        return None
+    before = len(out)
+    b = {}
+    for k in _BLOOD:
+        if k not in v:
+            out.append(f'blood: missing "{k}"')
+        else:
+            h = _hex_field(f"blood.{k}", v[k], out)
+            if h is not None:
+                b[k] = h
+    _unknown(v, "blood.", _BLOOD, warn)
+    return b if len(out) == before else None
+
+
+def _theme_effects(v, out, warn):
+    if not isinstance(v, dict):
+        out.append("effects: must be an object")
+        return None
+    e = {}
+    if "windowLight" in v:
+        h = _hex_field("effects.windowLight", v["windowLight"], out)
+        if h is not None:
+            e["windowLight"] = h
+    for k, mx in (("edgeGlow", 3), ("titleSeam", 2)):
+        if k not in v:
+            continue
+        a = v[k]
+        lst = None
+        if isinstance(a, list) and 1 <= len(a) <= mx:
+            cs = [_hex_colour(x) for x in a]
+            lst = None if None in cs else cs
+        if lst is None:
+            out.append(f"effects.{k}: must be 1-{mx} #rrggbb colours")
+        else:
+            e[k] = lst
+    if "icons" in v:
+        s = _choice("effects.icons", v["icons"], ("colour", "bleach"), out)
+        if s is not None:
+            e["icons"] = s
+    _unknown(v, "effects.", _EFFECTS, warn)
+    return e
+
+
+def _theme_look(v, out, warn):
+    if not isinstance(v, dict):
+        out.append("look: must be an object")
+        return None
+    lk = {}
+    if "opacity" in v:
+        n = _clamp("look.opacity", v["opacity"], 0.2, 1.0, out, warn)
+        if n is not None:
+            lk["opacity"] = n
+    if "blur" in v:
+        b = v["blur"]
+        if _is_num(b) and float(b).is_integer():
+            n = _clamp("look.blur", b, 0, 3, out, warn)
+            if n is not None:
+                lk["blur"] = n
+        else:
+            out.append("look.blur: must be 0, 1, 2 or 3")
+    _unknown(v, "look.", ("opacity", "blur"), warn)
+    return lk
+
+
+def _floor(out, fg_name, bg_name, fg, bg, need):
+    r = contrast(fg, bg)
+    if r < need:
+        shown = math.floor(r * 10) / 10
+        out.append(f"contrast: {fg_name} on {bg_name} is {shown:.1f}:1, needs {need:g}:1")
+
+
+def check_theme(data, pack_fonts):
+    """theme.rs `check_theme` on the file's bytes. `pack_fonts` are the family names of the
+    pack's own fonts. Returns {"ok", "theme", "problems", "warnings"}: `theme` is normalized
+    (numbers clamped, colours lower-case, unknown keys dropped) when ok, else None."""
+    def fail(*p):
+        return {"ok": False, "theme": None, "problems": list(p), "warnings": []}
+    if len(data) > MAX_THEME_BYTES:
+        return fail(f"theme: {len(data)} bytes, at most {MAX_THEME_BYTES}")
+    try:
+        o = json.loads(data.decode("utf-8"), parse_constant=_no_constants)
+    except ValueError as e:
+        return fail(f"theme: not valid JSON ({e})")
+    if not isinstance(o, dict):
+        return fail("theme: must be a JSON object")
+    out, warn, t = [], [], {}
+
+    f = o.get("format")
+    if "format" not in o:
+        out.append("format: missing")
+    elif isinstance(f, int) and not isinstance(f, bool) and f > THEME_FORMAT:
+        return fail("format: needs a newer AxiDPS")
+    elif isinstance(f, int) and not isinstance(f, bool) and f == THEME_FORMAT:
+        t["format"] = THEME_FORMAT
+    else:
+        out.append(f"format: must be {THEME_FORMAT}")
+
+    def required_str(k):
+        if k not in o:
+            out.append(f"{k}: missing")
+        elif not isinstance(o[k], str):
+            out.append(f"{k}: must be a string")
+        else:
+            return o[k]
+        return None
+    tid = required_str("id")
+    if tid is not None:
+        if re.fullmatch(r"[a-z0-9-]{1,32}", tid, re.ASCII):
+            t["id"] = tid
+        else:
+            out.append(f'id: "{tid}" must be 1-32 characters of a-z 0-9 -')
+    if "label" not in o:
+        out.append("label: missing")
+    elif isinstance(o["label"], str) and 1 <= len(o["label"]) <= 32 and not (
+            "<" in o["label"] or ">" in o["label"]):
+        t["label"] = o["label"]
+    else:
+        out.append("label: must be 1-32 characters with no < or >")
+
+    colours = _theme_colours(o.get("colours"), out, warn)
+
+    def font_field(k, fv):
+        if fv in BUNDLED_FONTS or fv in pack_fonts:
+            t[k] = fv
+        else:
+            out.append(f'{k}: "{fv}" is not a bundled font or one of this pack\'s fonts')
+    fv = required_str("font")
+    if fv is not None:
+        font_field("font", fv)
+    if "titleFont" in o:
+        if isinstance(o["titleFont"], str):
+            font_field("titleFont", o["titleFont"])
+        else:
+            out.append("titleFont: must be a string")
+
+    for k, lo, hi in _NUMBERS:
+        if k in o:
+            n = _clamp(k, o[k], lo, hi, out, warn)
+            if n is not None:
+                t[k] = n
+    for k, choices in (("titleBar", ("fill", "flat", "line")), ("rows", ("fill", "line", "row")),
+                       ("bars", ("plain", "glass", "blood"))):
+        if k in o:
+            s = _choice(k, o[k], choices, out)
+            if s is not None:
+                t[k] = s
+    for k in ("caps", "nameEdge"):
+        if k in o:
+            if isinstance(o[k], bool):
+                t[k] = o[k]
+            else:
+                out.append(f"{k}: must be true or false")
+    if "meName" in o:
+        m = o["meName"]
+        if isinstance(m, str) and m in TOKENS:
+            t["meName"] = m
+        elif isinstance(m, str):
+            out.append(f'meName: "{m}" is not a colour name')
+        else:
+            out.append("meName: must be a colour name")
+
+    blood_bars = o.get("bars") == "blood"
+    blood = None
+    if "blood" in o:
+        if not blood_bars:
+            out.append('blood: only with bars "blood"')
+        else:
+            blood = _theme_blood(o["blood"], out, warn)
+    if blood is not None:
+        t["blood"] = blood
+    if "effects" in o:
+        e = _theme_effects(o["effects"], out, warn)
+        if e is not None:
+            t["effects"] = e
+    if "look" in o:
+        lk = _theme_look(o["look"], out, warn)
+        if lk is not None:
+            t["look"] = lk
+    _unknown(o, "", _THEME_KEYS, warn)
+
+    if colours is not None:
+        for fg in ("text", "dim", "title"):
+            for bg in ("bg", "bar", "raise"):
+                _floor(out, fg, bg, colours[fg], colours[bg], TEXT_CONTRAST)
+        _floor(out, "faint", "bg", colours["faint"], colours["bg"], FAINT_CONTRAST)
+        if blood_bars and ("blood" not in o or blood is not None):
+            b = blood if blood is not None else blood_from(colours["accent"], colours["accent-line"])
+            for k in ("from", "to"):
+                _floor(out, "text", f"blood.{k}", colours["text"], b[k], TEXT_CONTRAST)
+            for k in ("meFrom", "meTo"):
+                _floor(out, "white", f"blood.{k}", "#ffffff", b[k], TEXT_CONTRAST)
+        t["colours"] = colours
+    if out:
+        return {"ok": False, "theme": None, "problems": out, "warnings": []}
+    return {"ok": True, "theme": t, "problems": [], "warnings": warn}
+
+
+def _file_in(entry, files):
+    """The bytes of the package file `entry` names (serve.rs `resolve`), or None."""
+    if not _resolves(entry, files):
+        return None
+    rel = _percent_decode(entry)
+    return files["/".join(c for c in rel.split("/") if c not in ("", "."))]
+
+
+def pack_content(manifest, files):
+    """scan.rs `check_content`: (problems, warnings, themes) for a pack's fonts and themes.
+    `themes` are the normalized theme objects. Fonts are checked first, so a theme can name them."""
+    problems, warnings, themes = [], [], []
+    if not manifest["themes"] and not manifest["fonts"]:
+        return problems, warnings, themes
+    families, blobs, total = [], [], 0
+    for f in manifest["fonts"]:
+        body = _file_in(f, files)
+        if body is None:
+            problems.append(f'fonts: "{f}" is not a file in the plugin')
+            break
+        total += len(body)
+        blobs.append((f, body))
+    else:
+        if total > MAX_FONTS_BYTES:
+            problems.append(f"fonts: {total / (1024 * 1024):.1f} MB in all, at most "
+                            f"{MAX_FONTS_BYTES // (1024 * 1024)} MB")
+        else:
+            for f, body in blobs:
+                if len(body) > MAX_FONT_BYTES:
+                    problems.append(f'fonts: "{f}" is {-(-len(body) // 1024)} KB, at most '
+                                    f"{MAX_FONT_BYTES // 1024} KB")
+                    break
+                if sniff_font(body) is None:
+                    problems.append(f'fonts: "{f}" is not a font file')
+                    break
+    families = [font_family(f) for f in manifest["fonts"]]
+    for t in manifest["themes"]:
+        body = _file_in(t, files)
+        if body is None:
+            problems.append(f'themes: "{t}" is not a file in the plugin')
+            continue
+        got = check_theme(body[:MAX_THEME_BYTES + 1], families)
+        if got["ok"]:
+            warnings += [f'themes: "{t}": {w}' for w in got["warnings"]]
+            themes.append(got["theme"])
+        else:
+            problems += [f'themes: "{t}": {p}' for p in got["problems"]]
+    return problems, warnings, themes
 
 
 MAX_CURSORS = 64
@@ -577,6 +1015,25 @@ def _cursors(o, out):
         elif c in cs[:i]:
             out.append(f'cursors: "{c}" is listed twice')
     return cs
+
+
+def _content_list(o, key, api, limit, exts, out):
+    """manifest.rs `parse_themes` / `parse_fonts`: paths inside the plugin folder with one of
+    `exts`, each once, at most `limit`. Needs api 2."""
+    lst = _str_list(o, key, out)
+    if lst and api == 1:
+        out.append(f'{key}: a theme pack needs "api": 2')
+    if len(lst) > limit:
+        out.append(f"{key}: {len(lst)} given, at most {limit}")
+    names = " or ".join(exts)
+    for i, t in enumerate(lst):
+        if not _valid_entry(t):
+            out.append(f'{key}: "{t}" must be a path inside the plugin folder')
+        elif not t.lower().endswith(exts):
+            out.append(f'{key}: "{t}" must be a {names} file')
+        elif t in lst[:i]:
+            out.append(f'{key}: "{t}" is listed twice')
+    return lst
 
 
 def _hotkeys(o, out):
@@ -1042,6 +1499,13 @@ def check_package(zip_path, entry, version):
     if MANIFEST_FILE not in files:
         return None, tree, sha, [f"the package has no {MANIFEST_FILE} at its root"]
     manifest, problems = manifest_problems(files[MANIFEST_FILE], files)
+    if manifest is not None:
+        content, _, themes = pack_content(manifest, files)
+        problems += content
+        # What this version brings, for the store to show before install (index.rs `Contents`).
+        manifest["contents"] = {"windows": len(manifest["windows"]),
+                                "cursors": len(manifest["cursors"]),
+                                "fonts": len(manifest["fonts"]), "themes": themes}
     eid = entry.get("id") if isinstance(entry, dict) else None
     if not valid_id(eid) or eid.startswith("axidps."):
         problems.append(f'"{eid}" is not a store plugin id')

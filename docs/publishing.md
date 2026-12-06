@@ -47,13 +47,28 @@ Add `plugins/<id>.json`, with the file name matching the id:
   [axidps's icon list](https://github.com/darkharasho/axidps/blob/main/docs/plugins/icons.md), by
   its Lucide name, such as `footprints`. The older names `chart`, `grid`, `sliders` and `columns`
   still work. axidps before 1.1 shows a plug for the newer names. Without `icon`, the first
-  window's icon is used (a cursor pack with no windows gets `mouse-pointer`).
+  window's icon is used. A pack with no windows gets `palette` (themes) or `mouse-pointer` (cursors).
 - `thumbnail` and `screenshots` are optional. See [Store page](#store-page-thumbnail-screenshots-and-readme).
 
 CI downloads each new version's zip and checks it the way an install would. It comments the
 tree hash, the SHA-256, the permissions and the network hosts. A pull request that asks only
 for basic permissions (`fight`, `squad`, `game`), doesn't ask for verification and passes every check is merged
 automatically.
+
+## Content-only packs
+
+A pack can hold only content: themes, fonts or cursors, with no window and no code. Set `"api": 2`
+and list the files in the manifest:
+
+- `themes`: up to 8 `.json` theme files.
+- `fonts`: up to 4 `.woff2` or `.ttf` files, at most 512 KB each and 1 MB together.
+- `cursors`: `.cur` or `.png` files.
+
+`windows` can be `[]` when the pack lists at least one theme or cursor. A pack like this asks for
+no permission, so it needs no review: if it passes the checks, it is merged automatically.
+The store shows it with a **No code** badge. CI checks every theme file (colours, contrast, fonts)
+and lists each problem by file name. Each version in the store lists what it contains, and a
+cursor pack shows a thumbnail of its first 6 cursors.
 
 Once merged, the registry mirrors the zip to its own release `<id>@<version>`, so installs keep
 working even if your repository changes. The version then appears in the store as Unverified.
