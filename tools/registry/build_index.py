@@ -296,7 +296,10 @@ def git_listed(root):
         r = subprocess.run(["git", "-C", root, "log", "--diff-filter=A", "--format=@%cI",
                             "--name-only", "--", "plugins/"],
                            capture_output=True, check=True, timeout=120)
-    except (OSError, subprocess.SubprocessError):
+    except (OSError, subprocess.SubprocessError) as e:
+        why = e.stderr.decode("utf-8", "replace").strip() if getattr(e, "stderr", None) else e
+        print(f"::warning::{lib.log_safe(f'listed dates left out: git log failed: {why}')}",
+              file=sys.stderr)
         return {}
     out, when = {}, None
     for line in r.stdout.decode("utf-8", "replace").splitlines():
@@ -324,11 +327,14 @@ def popularity(pid, versions, counts, baseline):
     return best
 
 
+def _count(n):
+    """True if `n` is a count: an int (not a bool) of at least 0."""
+    return isinstance(n, int) and not isinstance(n, bool) and n >= 0
+
+
 def _counts(obj):
-    """`obj` if it is `{tag: int}`, else None."""
-    ok = isinstance(obj, dict) and all(
-        isinstance(k, str) and isinstance(n, int) and not isinstance(n, bool)
-        for k, n in obj.items())
+    """`obj` if it is `{tag: count}`, else None."""
+    ok = isinstance(obj, dict) and all(isinstance(k, str) and _count(n) for k, n in obj.items())
     return obj if ok else None
 
 
@@ -364,7 +370,7 @@ def _previous_popularity(previous):
         listings = previous.get(key)
         for l in listings if isinstance(listings, list) else []:
             if isinstance(l, dict) and isinstance(l.get("id"), str) and \
-                    isinstance(l.get("popularity"), int):
+                    _count(l.get("popularity")):
                 out[l["id"]] = l["popularity"]
     at = previous.get("popularity_at")
     return out, at if isinstance(at, str) else None
@@ -450,7 +456,8 @@ def build(root, packages, generated, fetch=http_fetch, counts=None, previous=Non
     then, now = _parse_time(at), _parse_time(generated)
     if baseline is None:
         values, at = {}, None
-    elif counts is not None and (then is None or now is None or now - then >= REFRESH):
+    elif counts is not None and (then is None or now is None or then > now
+                                 or now - then >= REFRESH):
         values, at = live, generated
     else:
         values = {pid: carried.get(pid, n if counts is not None else 0) for pid, n in live.items()}

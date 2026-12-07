@@ -133,7 +133,7 @@ def make(out, index_key=None, approver_key=None):
         }
         for rel, (kind, body) in signed.items():
             _write(os.path.join(root, rel), json.dumps(lib.sign(kind, body, approver_key)))
-        index, warnings = build_index.build(root, packages, GENERATED, fetch=fetch)
+        index, warnings = build_index.build(root, packages, GENERATED, fetch=fetch, listed={})
     data = build_index.render(index)
     _write(os.path.join(out, "index.json"), data)
     _write(os.path.join(out, "index.json.sig"), lib.sign_bytes(lib.INDEX_PREFIX, data, index_key) + "\n")

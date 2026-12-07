@@ -308,7 +308,8 @@ class MediaTests(unittest.TestCase):
         def broken(url, limit):
             raise build_index.FetchError(f"{url}: HTTP 500")
         with self.assertRaises(build_index.FetchError):
-            build_index.build(self.r.root, self.r.packages, "2026-11-26T12:00:00Z", fetch=broken)
+            build_index.build(self.r.root, self.r.packages, "2026-11-26T12:00:00Z", fetch=broken,
+                              listed={})
 
     def test_http_fetch_only_goes_to_raw_githubusercontent(self):
         with self.assertRaises(build_index.FetchError):
@@ -1044,6 +1045,25 @@ class PopularityTests(unittest.TestCase):
         self.r.entry(dict(ENTRY, id="other.card", repo="other/card", owner="other"))
         self.r.package("other.card", "1.0.0", good_files({"id": "other.card"}))
 
+    def test_bad_carried_value_counts_as_not_carried(self):
+        prev, _ = self.r.build("2026-12-06T00:00:00Z", counts=self.counts)
+        for bad in (True, -5, 2.5, "30"):
+            prev["plugins"][0]["popularity"] = bad
+            new, _ = self.r.build("2026-12-06T20:00:00Z", counts=self.moved(), previous=prev)
+            self.assertEqual(self.pop(new), 300, bad)  # the live count, as for a new plugin
+
+    def test_negative_baseline_is_refused(self):
+        self.baseline({self.tag("1.2.0"): -100})
+        index, warnings = self.r.build(counts=self.counts)
+        self.assertEqual(self.pop(index), 0)
+        self.assertTrue(any("popularity-baseline.json refused" in w for w in warnings), warnings)
+
+    def test_refresh_when_previous_time_is_in_the_future(self):
+        prev, _ = self.r.build("2026-12-08T00:00:00Z", counts=self.counts)
+        new, _ = self.r.build("2026-12-06T20:00:00Z", counts=self.moved(), previous=prev)
+        self.assertEqual(self.pop(new), 300)
+        self.assertEqual(new["popularity_at"], "2026-12-06T20:00:00Z")
+
     def test_new_plugin_gets_live_count_inside_a_day(self):
         prev, _ = self.r.build("2026-12-06T00:00:00Z", counts=self.counts)
         self.add_other()
@@ -1096,7 +1116,10 @@ class PopularityTests(unittest.TestCase):
         git("commit", "-qm", "b", date="2026-12-03T09:30:00-05:00")
         self.assertEqual(build_index.git_listed(d),
                          {"a": "2026-12-01T08:00:00Z", "b": "2026-12-03T14:30:00Z"})
-        self.assertEqual(build_index.git_listed(self.r.packages), {})
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            self.assertEqual(build_index.git_listed(self.r.packages), {})
+        self.assertEqual(err.getvalue().count("::warning::"), 1, err.getvalue())
 
     def test_counts_of(self):
         import publish
