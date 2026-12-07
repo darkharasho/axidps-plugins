@@ -16,7 +16,13 @@ network failure stops the build, so a flaky fetch never publishes an index witho
 
 For the store's testers, and out of sight of axidps 1.1.1 and older (which read only `plugins`
 and each listing's `versions`): hidden entries go in a top-level `preview` list, preview
-versions in their listing's `preview_versions`, and testers.json's list in `testers`."""
+versions in their listing's `preview_versions`, and testers.json's list in `testers`.
+
+Each listing has `popularity`: for the newest public version and the one before it, the downloads
+of its mirrored zip (--counts, `{tag: count}`) less popularity-baseline.json's count for it,
+never below 0, and the larger of the two. Counts are taken at most once a day (`popularity_at`);
+other runs carry the previous index's values. Without a usable baseline every value is 0. Each
+listing also has `listed`, the time the commit that first added plugins/<id>.json was made."""
 
 import argparse
 import datetime
@@ -24,6 +30,7 @@ import glob
 import json
 import os
 import re
+import subprocess
 import sys
 import urllib.error
 import urllib.request
@@ -278,11 +285,101 @@ def standing_path_problems(rel, obj):
     return [] if rel == want else [f"it is the standing approval of {obj.get('id')}, not {rel}"]
 
 
-def build(root, packages, generated, fetch=http_fetch):
+TIME = "%Y-%m-%dT%H:%M:%SZ"
+REFRESH = datetime.timedelta(hours=24)
+
+
+def git_listed(root):
+    """`{id: "YYYY-MM-DDTHH:MM:SSZ"}`: when the commit that first added plugins/<id>.json was
+    made, in UTC. `{}` if git can't say."""
+    try:
+        r = subprocess.run(["git", "-C", root, "log", "--diff-filter=A", "--format=@%cI",
+                            "--name-only", "--", "plugins/"],
+                           capture_output=True, check=True, timeout=120)
+    except (OSError, subprocess.SubprocessError):
+        return {}
+    out, when = {}, None
+    for line in r.stdout.decode("utf-8", "replace").splitlines():
+        if line.startswith("@"):
+            try:
+                when = datetime.datetime.fromisoformat(line[1:]).astimezone(datetime.UTC)
+            except ValueError:
+                when = None
+            continue
+        m = re.fullmatch(r"plugins/([^/]+)\.json", line)
+        if m and when is not None:
+            stamp = when.strftime(TIME)
+            # A file added more than once (removed, then added back) keeps its first add.
+            out[m.group(1)] = min(stamp, out.get(m.group(1), stamp))
+    return out
+
+
+def popularity(pid, versions, counts, baseline):
+    """The larger of `count - baseline` (never below 0) for the newest two of `versions` (the
+    listing's public versions, oldest first)."""
+    best = 0
+    for v in versions[-2:]:
+        tag = lib.mirror_tag(pid, v["version"])
+        best = max(best, counts.get(tag, 0) - baseline.get(tag, 0))
+    return best
+
+
+def _counts(obj):
+    """`obj` if it is `{tag: int}`, else None."""
+    ok = isinstance(obj, dict) and all(
+        isinstance(k, str) and isinstance(n, int) and not isinstance(n, bool)
+        for k, n in obj.items())
+    return obj if ok else None
+
+
+def load_baseline(root, warnings):
+    """popularity-baseline.json's `counts`, or None if there is no usable one."""
+    path = os.path.join(root, "popularity-baseline.json")
+    if not os.path.isfile(path):
+        return None
+    try:
+        obj = _load(path)
+    except (OSError, ValueError) as e:
+        warnings.append(f"popularity-baseline.json refused: {e}")
+        return None
+    counts = _counts(obj.get("counts")) if isinstance(obj, dict) else None
+    if counts is None:
+        warnings.append("popularity-baseline.json refused: it needs \"counts\": {tag: number}")
+    return counts
+
+
+def _parse_time(s):
+    try:
+        return datetime.datetime.strptime(s, TIME)
+    except (TypeError, ValueError):
+        return None
+
+
+def _previous_popularity(previous):
+    """(`{id: popularity}`, `popularity_at` or None) from the previous index."""
+    if not isinstance(previous, dict):
+        return {}, None
+    out = {}
+    for key in ("plugins", "preview"):
+        listings = previous.get(key)
+        for l in listings if isinstance(listings, list) else []:
+            if isinstance(l, dict) and isinstance(l.get("id"), str) and \
+                    isinstance(l.get("popularity"), int):
+                out[l["id"]] = l["popularity"]
+    at = previous.get("popularity_at")
+    return out, at if isinstance(at, str) else None
+
+
+def build(root, packages, generated, fetch=http_fetch, counts=None, previous=None, listed=None):
     """(index, warnings): the index object and one line per thing left out. `fetch(url, limit)`
     returns at most `limit + 1` bytes of a raw.githubusercontent.com file, or None if it isn't
-    there; it raises FetchError otherwise."""
+    there; it raises FetchError otherwise. `counts` is `{mirror tag: downloads}` (None: not
+    known this run), `previous` the previous index, `listed` `{id: time}` (None: from git)."""
     warnings = []
+    if listed is None:
+        listed = git_listed(root)
+    baseline = load_baseline(root, warnings)
+    live = {}
     keys = lib.load_approvers(os.path.join(root, "keys", "approvers.txt"))
     plugins, hidden = [], []
     for path in sorted(glob.glob(os.path.join(root, "plugins", "*.json"))):
@@ -297,6 +394,11 @@ def build(root, packages, generated, fetch=http_fetch):
             warnings.append(f"plugins/{file_id}.json skipped: {'; '.join(problems)}")
             continue
         listing = _listing(entry, packages, warnings, fetch)
+        if listing:
+            live[listing["id"]] = popularity(listing["id"], listing["versions"], counts or {},
+                                             baseline or {})
+            if listing["id"] in listed:
+                listing["listed"] = listed[listing["id"]]
         if listing and entry.get("hidden") is True:
             # Hidden: every version is for testers, in the one list old clients don't read.
             listing["versions"] += listing.pop("preview_versions", [])
@@ -344,6 +446,18 @@ def build(root, packages, generated, fetch=http_fetch):
             testers = tobj["testers"]
     out = {"generated": generated, "plugins": plugins, "approvals": approvals,
            "passes": passes, "standing": standing, "revoked": revoked}
+    carried, at = _previous_popularity(previous)
+    then, now = _parse_time(at), _parse_time(generated)
+    if baseline is None:
+        values, at = {}, None
+    elif counts is not None and (then is None or now is None or now - then >= REFRESH):
+        values, at = live, generated
+    else:
+        values = {pid: carried.get(pid, n if counts is not None else 0) for pid, n in live.items()}
+    for listing in plugins + hidden:
+        listing["popularity"] = values.get(listing["id"], 0)
+    if at is not None:
+        out["popularity_at"] = at
     # Only when there is something, so an index without testers keeps its old bytes.
     if hidden:
         out["preview"] = hidden
@@ -375,23 +489,38 @@ def main(argv):
     ap.add_argument("--out", required=True)
     ap.add_argument("--previous")
     ap.add_argument("--generated")
+    ap.add_argument("--counts")
     a = ap.parse_args(argv)
     key = os.environ.get("INDEX_KEY", "").encode()
     if not key:
         print("build_index: INDEX_KEY isn't set", file=sys.stderr)
         return 1
     generated = a.generated or datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    notes, counts, previous_bytes, previous = [], None, None, None
+    if a.counts:
+        try:
+            counts = _counts(_load(a.counts))
+            if counts is None:
+                notes.append(f"{a.counts}: not {{tag: number}}; popularity carried over")
+        except (OSError, ValueError) as e:
+            notes.append(f"{a.counts} unreadable ({e}); popularity carried over")
+    if a.previous and os.path.isfile(a.previous):
+        with open(a.previous, "rb") as f:
+            previous_bytes = f.read()
+        try:
+            previous = json.loads(previous_bytes)
+        except ValueError:
+            previous = None
     try:
-        index, warnings = build(a.root, a.packages, generated)
+        index, warnings = build(a.root, a.packages, generated, counts=counts, previous=previous)
     except FetchError as e:
         print(f"build_index: {lib.log_safe(e)}", file=sys.stderr)
         return 1
-    for w in map(lib.log_safe, warnings):
+    for w in map(lib.log_safe, notes + warnings):
         print(f"::warning::{w}" if os.environ.get("GITHUB_ACTIONS") else f"warning: {w}",
               file=sys.stderr)
-    if a.previous and os.path.isfile(a.previous):
-        with open(a.previous, "rb") as f:
-            index = keep_time(index, f.read())
+    if previous_bytes is not None:
+        index = keep_time(index, previous_bytes)
     data = render(index)
     sig = lib.sign_bytes(lib.INDEX_PREFIX, data, key)
     os.makedirs(a.out, exist_ok=True)

@@ -138,6 +138,33 @@ def auto_marked(releases):
     return out
 
 
+RELEASES_JQ = ".[] | {tag_name, body, assets: [.assets[] | {name, download_count}]}"
+
+
+def releases(repo):
+    """Every release of `repo`: its tag, notes, and each asset's name and download count."""
+    return pr_check.gh_lines(f"repos/{repo}/releases?per_page=100", "--jq", RELEASES_JQ)
+
+
+def counts_of(releases):
+    """`{tag: downloads}` of the zip of each mirror release `<id>@<version>`."""
+    out = {}
+    for rel in releases:
+        if not isinstance(rel, dict):
+            continue
+        tag, assets = rel.get("tag_name"), rel.get("assets")
+        if not isinstance(tag, str) or "@" not in tag or not isinstance(assets, list):
+            continue
+        name = lib.asset_name(*tag.split("@", 1))
+        for a in assets:
+            if not isinstance(a, dict) or a.get("name") != name:
+                continue
+            n = a.get("download_count")
+            if isinstance(n, int) and not isinstance(n, bool):
+                out[tag] = n
+    return out
+
+
 def with_auto(entry, marked):
     """A copy of `entry` with its auto-listed versions added after the listed ones."""
     have = {v["version"] for v in entry["versions"]}
@@ -227,8 +254,17 @@ def main(env):
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
             known = {}
         del fetched[:]
-        marked = auto_marked(pr_check.gh_lines(f"repos/{repo}/releases?per_page=100",
-                                               "--jq", ".[] | {tag_name, body}"))
+        rels = releases(repo)
+        marked = auto_marked(rels)
+        # Download counts for popularity; without them build_index carries the old values.
+        counts_args = []
+        try:
+            counts_path = os.path.join(prev, "counts.json")
+            with open(counts_path, "w", encoding="utf-8") as f:
+                json.dump(counts_of(rels), f)
+            counts_args = ["--counts", counts_path]
+        except Exception as e:  # noqa: BLE001 - popularity never stops a publish
+            warn(f"download counts left out: {e}")
         for entry in entries():
             entry = with_auto(entry, marked)
             for v in entry["versions"]:
@@ -244,7 +280,7 @@ def main(env):
                 f.write("new_packages=true\n")
         r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "build_index.py"),
                             "--root", ".", "--packages", packages, "--out", out,
-                            "--previous", previous], check=False)
+                            "--previous", previous, *counts_args], check=False)
         if r.returncode != 0:
             return 1
         new = os.path.join(out, "index.json")

@@ -60,8 +60,9 @@ class Registry:
         write(os.path.join(self.root, rel), obj)
         return obj
 
-    def build(self, generated="2026-11-26T12:00:00Z"):
-        return build_index.build(self.root, self.packages, generated, fetch=self.fetch)
+    def build(self, generated="2026-11-26T12:00:00Z", **kw):
+        kw.setdefault("listed", {})
+        return build_index.build(self.root, self.packages, generated, fetch=self.fetch, **kw)
 
 
 class BuildIndexTests(unittest.TestCase):
@@ -80,7 +81,7 @@ class BuildIndexTests(unittest.TestCase):
         self.assertEqual(index["generated"], "2026-11-26T12:00:00Z")
         [listing] = index["plugins"]
         self.assertEqual(set(listing), {"id", "name", "author", "description", "icon", "repo",
-                                        "elevated", "versions"})
+                                        "elevated", "versions", "popularity"})
         self.assertEqual((listing["id"], listing["name"], listing["author"], listing["icon"],
                           listing["repo"], listing["description"]),
                          ("someone.card", "Card", "Someone", "chart", "someone/card",
@@ -967,6 +968,153 @@ class PortFixtures(unittest.TestCase):
             self.assertEqual(json.dumps(a["obj"], indent=2, ensure_ascii=True) + "\n", a["text"])
             self.assertEqual(json.loads(a["text"]), a["obj"])
             self.assertTrue(lib.verify("approval", a["obj"], [base64.b64decode(a["pub"])]))
+
+
+class PopularityTests(unittest.TestCase):
+    ID = "someone.card"
+
+    def setUp(self):
+        self.r = Registry(self)
+        v = lambda ver, **kw: dict({"version": ver, "tag": f"v{ver}", "asset": "card.zip"}, **kw)
+        self.v = v
+        self.r.entry(dict(ENTRY, versions=[v("1.0.0"), v("1.1.0"), v("1.2.0"),
+                                           v("1.3.0", preview=True)]))
+        for ver in ("1.0.0", "1.1.0", "1.2.0", "1.3.0"):
+            self.r.package(self.ID, ver, good_files({"version": ver}))
+        self.counts = {self.tag("1.0.0"): 500, self.tag("1.1.0"): 40, self.tag("1.2.0"): 30,
+                       self.tag("1.3.0"): 900}
+        self.baseline({self.tag("1.1.0"): 10})
+
+    def tag(self, ver, pid=ID):
+        return lib.mirror_tag(pid, ver)
+
+    def baseline(self, counts):
+        write(os.path.join(self.r.root, "popularity-baseline.json"),
+              {"recorded": "2026-12-06T00:00:00Z", "counts": counts})
+
+    def pop(self, index, pid=ID):
+        [listing] = [l for l in index["plugins"] + index.get("preview", []) if l["id"] == pid]
+        return listing["popularity"]
+
+    def test_popularity_newest_two_public_versions(self):
+        index, _ = self.r.build(counts=self.counts)
+        self.assertEqual(self.pop(index), 30)  # max(40 - 10, 30); 1.3.0 is a preview, 1.0.0 too old
+
+    def test_popularity_never_negative_and_missing_is_zero(self):
+        self.baseline({self.tag("1.1.0"): 100, self.tag("1.2.0"): 100})
+        self.assertEqual(self.pop(self.r.build(counts=self.counts)[0]), 0)
+        self.baseline({})
+        self.assertEqual(self.pop(self.r.build(counts={self.tag("1.3.0"): 900})[0]), 0)
+
+    def test_no_baseline_means_zero(self):
+        os.remove(os.path.join(self.r.root, "popularity-baseline.json"))
+        index, warnings = self.r.build(counts=self.counts)
+        self.assertEqual(self.pop(index), 0)
+        self.assertNotIn("popularity_at", index)
+        self.assertFalse(any("popularity" in w for w in warnings), warnings)
+        write(os.path.join(self.r.root, "popularity-baseline.json"), b"{nope")
+        index, warnings = self.r.build(counts=self.counts)
+        self.assertEqual(self.pop(index), 0)
+        self.assertNotIn("popularity_at", index)
+        self.assertEqual(sum("popularity-baseline.json" in w for w in warnings), 1, warnings)
+
+    def test_refresh_sets_popularity_at(self):
+        index, _ = self.r.build("2026-12-06T00:00:00Z", counts=self.counts, previous=None)
+        self.assertEqual(index["popularity_at"], "2026-12-06T00:00:00Z")
+
+    def moved(self):
+        return dict(self.counts, **{self.tag("1.2.0"): 300})
+
+    def test_carry_over_inside_a_day(self):
+        prev, _ = self.r.build("2026-12-06T00:00:00Z", counts=self.counts)
+        self.assertEqual(self.pop(prev), 30)
+        new, _ = self.r.build("2026-12-06T20:00:00Z", counts=self.moved(), previous=prev)
+        self.assertEqual(self.pop(new), 30)
+        self.assertEqual(new["popularity_at"], "2026-12-06T00:00:00Z")
+        old = build_index.render(prev)
+        self.assertEqual(build_index.render(build_index.keep_time(new, old)), old)
+
+    def test_refresh_after_a_day(self):
+        prev, _ = self.r.build("2026-12-06T00:00:00Z", counts=self.counts)
+        new, _ = self.r.build("2026-12-07T00:00:00Z", counts=self.moved(), previous=prev)
+        self.assertEqual(self.pop(new), 300)
+        self.assertEqual(new["popularity_at"], "2026-12-07T00:00:00Z")
+
+    def add_other(self):
+        self.r.entry(dict(ENTRY, id="other.card", repo="other/card", owner="other"))
+        self.r.package("other.card", "1.0.0", good_files({"id": "other.card"}))
+
+    def test_new_plugin_gets_live_count_inside_a_day(self):
+        prev, _ = self.r.build("2026-12-06T00:00:00Z", counts=self.counts)
+        self.add_other()
+        counts = dict(self.moved(), **{self.tag("1.0.0", "other.card"): 7})
+        new, _ = self.r.build("2026-12-06T20:00:00Z", counts=counts, previous=prev)
+        self.assertEqual((self.pop(new), self.pop(new, "other.card")), (30, 7))
+        self.assertEqual(new["popularity_at"], "2026-12-06T00:00:00Z")
+
+    def test_counts_missing_carries_over(self):
+        prev, _ = self.r.build("2026-12-06T00:00:00Z", counts=self.counts)
+        self.add_other()
+        new, _ = self.r.build("2026-12-09T00:00:00Z", counts=None, previous=prev)
+        self.assertEqual((self.pop(new), self.pop(new, "other.card")), (30, 0))
+        self.assertEqual(new["popularity_at"], "2026-12-06T00:00:00Z")
+
+    def test_hidden_listing_has_fields(self):
+        self.r.entry(dict(ENTRY, hidden=True, versions=[self.v("1.0.0"), self.v("1.1.0"),
+                                                         self.v("1.2.0"), self.v("1.3.0", preview=True)]))
+        index, _ = self.r.build(counts=self.counts, listed={self.ID: "2026-12-01T10:00:00Z"})
+        self.assertEqual(index["plugins"], [])
+        [listing] = index["preview"]
+        self.assertEqual((listing["popularity"], listing["listed"]), (30, "2026-12-01T10:00:00Z"))
+
+    def test_listed_from_injected_and_absent(self):
+        self.add_other()
+        index, _ = self.r.build(listed={self.ID: "2026-12-01T10:00:00Z"})
+        by_id = {l["id"]: l for l in index["plugins"]}
+        self.assertEqual(by_id[self.ID]["listed"], "2026-12-01T10:00:00Z")
+        self.assertNotIn("listed", by_id["other.card"])
+
+    def test_git_listed(self):
+        import subprocess
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d, True)
+
+        def git(*args, date):
+            env = dict(os.environ, GIT_AUTHOR_DATE=date, GIT_COMMITTER_DATE=date,
+                       GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.com",
+                       GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@example.com",
+                       GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+            subprocess.run(["git", "-C", d, *args], check=True, env=env, capture_output=True)
+
+        git("init", "-q", date="2026-12-01T10:00:00+02:00")
+        write(os.path.join(d, "plugins/a.json"), {"v": 1})
+        git("add", ".", date="2026-12-01T10:00:00+02:00")
+        git("commit", "-qm", "a", date="2026-12-01T10:00:00+02:00")
+        write(os.path.join(d, "plugins/a.json"), {"v": 2})
+        write(os.path.join(d, "plugins/b.json"), {"v": 1})
+        git("add", ".", date="2026-12-03T09:30:00-05:00")
+        git("commit", "-qm", "b", date="2026-12-03T09:30:00-05:00")
+        self.assertEqual(build_index.git_listed(d),
+                         {"a": "2026-12-01T08:00:00Z", "b": "2026-12-03T14:30:00Z"})
+        self.assertEqual(build_index.git_listed(self.r.packages), {})
+
+    def test_counts_of(self):
+        import publish
+        rels = [
+            {"tag_name": "someone.card@1.0.0", "body": "",
+             "assets": [{"name": "someone.card-1.0.0.zip", "download_count": 12}]},
+            {"tag_name": "example.hello@2.0.0", "body": "",
+             "assets": [{"name": "other.zip", "download_count": 99},
+                        {"name": "example.hello-2.0.0.zip", "download_count": 3}]},
+            {"tag_name": "index", "body": "",
+             "assets": [{"name": "index.json", "download_count": 1000}]},
+            {"tag_name": "someone.card@1.1.0", "body": "",
+             "assets": [{"name": "card.zip", "download_count": 5}, "junk"]},
+            {"tag_name": "bad@1.0.0", "assets": "nope"},
+            "not a release",
+        ]
+        self.assertEqual(publish.counts_of(rels),
+                         {"someone.card@1.0.0": 12, "example.hello@2.0.0": 3})
 
 
 class MirrorCacheTests(unittest.TestCase):
