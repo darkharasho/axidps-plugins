@@ -42,12 +42,13 @@ def previous_hashes(index):
     return out
 
 
-def mirrored(repo, tag, name, packages, known=None):
+def mirrored(repo, tag, name, packages, known=None, release_tags=()):
     """Makes sure `packages` has the existing mirror; False if there's no mirror yet. A zip
     already in `packages` (the cache) is used as it is, unless the previous index lists a
-    different hash for it, so a cached run downloads nothing and adds no download counts."""
+    different hash for it or its release is gone (`release_tags` is every release tag the run
+    fetched), so a cached run downloads nothing and adds no download counts."""
     cached = os.path.join(packages, tag + ".zip")
-    if os.path.isfile(cached):
+    if os.path.isfile(cached) and tag in release_tags:
         with open(cached, "rb") as f:
             have = lib.sha256_hex(f.read())
         want = (known or {}).get(tag)
@@ -265,19 +266,22 @@ def main(env):
             counts_args = ["--counts", counts_path]
         except Exception as e:  # noqa: BLE001 - popularity never stops a publish
             warn(f"download counts left out: {e}")
-        for entry in entries():
-            entry = with_auto(entry, marked)
-            for v in entry["versions"]:
-                tag = lib.mirror_tag(entry["id"], v["version"])
-                if not mirrored(repo, tag, lib.asset_name(entry["id"], v["version"]),
-                                packages, known):
-                    mirror(repo, entry, v, packages, sha)
-            for v, tree in auto_list(env, entry, packages):
-                mirror(repo, entry, v, packages, sha, auto=True, tree=tree)
-            write_entry(entry)
-        if fetched and env.get("GITHUB_OUTPUT"):
-            with open(env["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
-                f.write("new_packages=true\n")
+        release_tags = {r["tag_name"] for r in rels if isinstance(r, dict)}
+        try:
+            for entry in entries():
+                entry = with_auto(entry, marked)
+                for v in entry["versions"]:
+                    tag = lib.mirror_tag(entry["id"], v["version"])
+                    if not mirrored(repo, tag, lib.asset_name(entry["id"], v["version"]),
+                                    packages, known, release_tags):
+                        mirror(repo, entry, v, packages, sha)
+                for v, tree in auto_list(env, entry, packages):
+                    mirror(repo, entry, v, packages, sha, auto=True, tree=tree)
+                write_entry(entry)
+        finally:
+            if fetched and env.get("GITHUB_OUTPUT"):
+                with open(env["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+                    f.write("new_packages=true\n")
         r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "build_index.py"),
                             "--root", ".", "--packages", packages, "--out", out,
                             "--previous", previous, *counts_args], check=False)

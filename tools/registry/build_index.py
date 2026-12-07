@@ -293,7 +293,7 @@ def git_listed(root):
     """`{id: "YYYY-MM-DDTHH:MM:SSZ"}`: when the commit that first added plugins/<id>.json was
     made, in UTC. `{}` if git can't say."""
     try:
-        r = subprocess.run(["git", "-C", root, "log", "--diff-filter=A", "--format=@%cI",
+        r = subprocess.run(["git", "-C", root, "log", "--diff-filter=A", "--no-renames", "--format=@%cI",
                             "--name-only", "--", "plugins/"],
                            capture_output=True, check=True, timeout=120)
     except (OSError, subprocess.SubprocessError) as e:

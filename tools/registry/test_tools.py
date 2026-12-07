@@ -1157,10 +1157,11 @@ class MirrorCacheTests(unittest.TestCase):
             setattr(publish, name, lambda *a, _n=name, **k: self.calls.append((_n, a)) or {"assets": [{"name": "n.zip"}]})
             self.addCleanup(setattr, publish, name, old)
 
-    def run_mirrored(self, known):
+    def run_mirrored(self, known, tags=None):
+        tags = {self.TAG} if tags is None else tags
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
-            ok = self.publish.mirrored("x/y", self.TAG, "n.zip", self.dir, known)
+            ok = self.publish.mirrored("x/y", self.TAG, "n.zip", self.dir, known, tags)
         return ok, out.getvalue()
 
     def test_cached_zip_is_used_without_network(self):
@@ -1188,6 +1189,17 @@ class MirrorCacheTests(unittest.TestCase):
         self.assertEqual(len(downloads), 1)
         self.assertIn("::warning::", out)
         self.assertIn(self.TAG, out)
+
+    def test_cached_zip_without_a_release_is_mirrored_again(self):
+        def gone(*a, **k):
+            self.calls.append(("gh_json", a))
+            raise self.publish.Missing("no release")
+        orig = self.publish.gh_json
+        self.publish.gh_json = gone
+        self.addCleanup(setattr, self.publish, "gh_json", orig)
+        ok, _ = self.run_mirrored({self.TAG: lib.sha256_hex(self.data)}, tags=set())
+        self.assertFalse(ok)  # main() calls mirror() on False
+        self.assertEqual([c[0] for c in self.calls], ["gh_json"])
 
     def test_previous_hashes(self):
         def item(v, s):

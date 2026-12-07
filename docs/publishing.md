@@ -182,7 +182,8 @@ pull request. Only the owner's pull requests can change `testers.json`.
 ## Popularity and listing date
 
 Each listing in the index has two extra values the Marketplace uses to sort. Players never see
-either number, and the download counts are approximate.
+either number, and the download counts are approximate (the owner's approvals also download the
+mirror and add to them).
 
 - **`popularity`.** For each of the newest two public versions, the downloads of its mirrored zip
   minus that version's baseline count (never below 0). The larger of the two is used. Counts are
