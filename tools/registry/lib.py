@@ -985,6 +985,7 @@ def pack_content(manifest, files):
                     problems.append(f'fonts: "{f}" is not a font file')
                     break
     families = [font_family(f) for f in manifest["fonts"]]
+    seen = {}
     for t in manifest["themes"]:
         body = _file_in(t, files)
         if body is None:
@@ -992,6 +993,11 @@ def pack_content(manifest, files):
             continue
         got = check_theme(body[:MAX_THEME_BYTES + 1], families)
         if got["ok"]:
+            tid = got["theme"]["id"]
+            if tid in seen:
+                problems.append(f'themes: "{t}": id: "{tid}" is used by "{seen[tid]}"')
+                continue
+            seen[tid] = t
             warnings += [f'themes: "{t}": {w}' for w in got["warnings"]]
             themes.append(got["theme"])
         else:

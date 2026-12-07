@@ -60,7 +60,7 @@ automatically.
 A pack can hold only content: themes, fonts or cursors, with no window and no code. Set `"api": 2`
 and list the files in the manifest:
 
-- `themes`: up to 8 `.json` theme files.
+- `themes`: up to 8 `.json` theme files. Each theme's `id` must be different within the pack.
 - `fonts`: up to 4 `.woff2` or `.ttf` files, at most 512 KB each and 1 MB together.
 - `cursors`: `.cur` or `.png` files.
 

@@ -731,6 +731,14 @@ class ThemeTests(unittest.TestCase):
         _, problems = self.manifest(lambda m: m.update(themes=[]))
         self.assertEqual(problems, ["windows: 0 given, at least 1"])
 
+    def test_duplicate_theme_id_is_a_problem(self):
+        m, fs = self.pack(lambda m: m.update(themes=["themes/night.json", "themes/other.json"]))
+        fs["themes/other.json"] = fs["themes/night.json"]
+        man, _ = lib.manifest_problems(json.dumps(m).encode(), fs)
+        problems, _, themes = lib.pack_content(man, fs)
+        self.assertEqual(problems, ['themes: "themes/other.json": id: "night" is used by "themes/night.json"'])
+        self.assertEqual(len(themes), 1)
+
     def test_theme_and_font_lists(self):
         _, p = self.manifest(lambda m: m.update(themes=[f"t{i}.json" for i in range(9)]))
         self.assertIn("themes: 9 given, at most 8", p)
