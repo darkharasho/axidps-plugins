@@ -8,6 +8,7 @@ import contextlib
 import io
 import json
 import os
+import shutil
 import tempfile
 import unittest
 
@@ -966,6 +967,68 @@ class PortFixtures(unittest.TestCase):
             self.assertEqual(json.dumps(a["obj"], indent=2, ensure_ascii=True) + "\n", a["text"])
             self.assertEqual(json.loads(a["text"]), a["obj"])
             self.assertTrue(lib.verify("approval", a["obj"], [base64.b64decode(a["pub"])]))
+
+
+class MirrorCacheTests(unittest.TestCase):
+    TAG = "darkharasho.card@1.0.0"
+
+    def setUp(self):
+        import publish
+        self.publish = publish
+        self.dir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.dir, True)
+        self.data = b"zip bytes"
+        with open(os.path.join(self.dir, self.TAG + ".zip"), "wb") as f:
+            f.write(self.data)
+        self.calls = []
+        for name in ("gh", "gh_json"):
+            old = getattr(publish, name)
+            setattr(publish, name, lambda *a, _n=name, **k: self.calls.append((_n, a)) or {"assets": [{"name": "n.zip"}]})
+            self.addCleanup(setattr, publish, name, old)
+
+    def run_mirrored(self, known):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            ok = self.publish.mirrored("x/y", self.TAG, "n.zip", self.dir, known)
+        return ok, out.getvalue()
+
+    def test_cached_zip_is_used_without_network(self):
+        ok, _ = self.run_mirrored({self.TAG: lib.sha256_hex(self.data)})
+        self.assertTrue(ok)
+        self.assertEqual(self.calls, [])
+
+    def test_cached_zip_not_in_previous_index_is_used(self):
+        ok, _ = self.run_mirrored({})
+        self.assertTrue(ok)
+        self.assertEqual(self.calls, [])
+
+    def test_cached_zip_with_wrong_hash_is_downloaded_again(self):
+        orig = self.publish.gh
+        def fake_gh(*a, **k):
+            self.calls.append(("gh", a))
+            d = a[a.index("-D") + 1]
+            with open(os.path.join(d, "n.zip"), "wb") as f:
+                f.write(b"fresh")
+        self.publish.gh = fake_gh
+        self.addCleanup(setattr, self.publish, "gh", orig)
+        ok, out = self.run_mirrored({self.TAG: "0" * 64})
+        self.assertTrue(ok)
+        downloads = [c for c in self.calls if c[0] == "gh" and c[1][:2] == ("release", "download")]
+        self.assertEqual(len(downloads), 1)
+        self.assertIn("::warning::", out)
+        self.assertIn(self.TAG, out)
+
+    def test_previous_hashes(self):
+        def item(v, s):
+            return {"version": v, "sha256": s}
+        index = {
+            "plugins": [{"id": "a.b", "versions": [item("1.0.0", "s1"), item("1.1.0", "s2")]}],
+            "preview": [{"id": "c.d", "versions": [item("0.1.0", "s3")]}],
+        }
+        index["plugins"][0]["preview_versions"] = [item("2.0.0-rc.1", "s4")]
+        self.assertEqual(self.publish.previous_hashes(index), {
+            lib.mirror_tag("a.b", "1.0.0"): "s1", lib.mirror_tag("a.b", "1.1.0"): "s2",
+            lib.mirror_tag("a.b", "2.0.0-rc.1"): "s4", lib.mirror_tag("c.d", "0.1.0"): "s3"})
 
 
 if __name__ == "__main__":

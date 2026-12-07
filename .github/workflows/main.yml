@@ -1,6 +1,7 @@
 # Mirrors new versions' zips to releases `<id>@<version>` and publishes the signed index as the
 # assets of release `index`. Also runs hourly: merges made by auto-merge (GITHUB_TOKEN) don't
-# start push workflows.
+# start push workflows. The mirrored zips are cached between runs so Publish doesn't download
+# them again, which would add to their GitHub download counts.
 name: Publish
 
 on:
@@ -25,10 +26,25 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
+
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/mirrors
+          key: mirrors-${{ github.run_id }}
+          restore-keys: mirrors-
 
       - name: Mirror packages and publish the index
+        id: publish
         env:
+          PACKAGES: ${{ runner.temp }}/mirrors
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           INDEX_KEY: ${{ secrets.INDEX_KEY }}
         run: python3 -I tools/registry/publish.py
+
+      - uses: actions/cache/save@v4
+        if: always() && steps.publish.outputs.new_packages == 'true'
+        with:
+          path: ${{ runner.temp }}/mirrors
+          key: mirrors-${{ github.run_id }}
