@@ -1,0 +1,20 @@
+{
+  "id": "darkharasho.daylight-themes",
+  "owner": "darkharasho",
+  "maintainers": [],
+  "repo": "darkharasho/axidps-daylight-themes",
+  "description": "Light themes for bright maps: Parchment (ink on old paper), Paper (clean white with a red accent) and Sage (soft green-grey).",
+  "screenshots": [
+    "media/parchment.png",
+    "media/paper.png",
+    "media/sage.png"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "tag": "v1.0.0",
+      "asset": "daylight-themes.zip"
+    }
+  ],
+  "elevated": []
+}

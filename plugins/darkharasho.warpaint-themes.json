@@ -1,0 +1,20 @@
+{
+  "id": "darkharasho.warpaint-themes",
+  "owner": "darkharasho",
+  "maintainers": [],
+  "repo": "darkharasho/axidps-warpaint-themes",
+  "description": "Black themes with burning bars: Venom (green), Frostbite (ice blue) and Royal (gold with carved titles). Your own row burns brightest.",
+  "screenshots": [
+    "media/venom.png",
+    "media/frostbite.png",
+    "media/royal.png"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "tag": "v1.0.0",
+      "asset": "warpaint-themes.zip"
+    }
+  ],
+  "elevated": []
+}

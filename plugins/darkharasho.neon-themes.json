@@ -1,0 +1,20 @@
+{
+  "id": "darkharasho.neon-themes",
+  "owner": "darkharasho",
+  "maintainers": [],
+  "repo": "darkharasho/axidps-neon-themes",
+  "description": "Bright retro neon themes: Synthwave (pink and violet with a three-colour edge glow), Arcade (yellow on black in a mono font) and Cyber (cyan with a magenta title line).",
+  "screenshots": [
+    "media/synthwave.png",
+    "media/arcade.png",
+    "media/cyber.png"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "tag": "v1.0.0",
+      "asset": "neon-themes.zip"
+    }
+  ],
+  "elevated": []
+}
