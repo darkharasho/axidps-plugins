@@ -573,6 +573,15 @@ class EntryTests(unittest.TestCase):
         self.assertEqual(lib.check_entry(dict(ENTRY, screenshots="a.png"), "someone.card"),
                          ["screenshots: must be a list"])
 
+    def test_media_path_with_spaces(self):
+        repo = "someone/card"
+        self.assertIsNone(lib.media_path("cursors/Ring White.cur", repo))
+        self.assertEqual(lib.media_path("cursors/Ring White.cur", repo, spaces=True), "cursors/Ring White.cur")
+        for bad in ("a /b.cur", "a/ b.cur", "a\tb.cur", "../a b.cur"):
+            self.assertIsNone(lib.media_path(bad, repo, spaces=True), bad)
+        self.assertEqual(lib.media_url(repo, "v1.0.0", "cursors/Ring White.cur"),
+                         lib.RAW_PREFIX + "someone/card/v1.0.0/cursors/Ring%20White.cur")
+
     def test_media_path(self):
         repo = "someone/card"
         cases = {

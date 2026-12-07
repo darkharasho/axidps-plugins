@@ -191,7 +191,7 @@ def cursor_media(entry, manifest, tag, fetch, warnings):
     the client makes the picture. One that can't be used is left out."""
     out = []
     for path in manifest["cursors"][:MAX_CURSOR_MEDIA]:
-        ref = lib.media_path(path, entry["repo"])
+        ref = lib.media_path(path, entry["repo"], spaces=True)
         if ref is None:
             warnings.append(f"{entry['id']}: cursor {path} left out: not a plain path")
             continue

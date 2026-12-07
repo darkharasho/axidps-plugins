@@ -1199,29 +1199,34 @@ MAX_SCREENSHOTS = 6
 MAX_README_IMAGES = 12
 RAW_PREFIX = "https://raw.githubusercontent.com/"
 _PATH_PART = re.compile(r"[A-Za-z0-9._+-]{1,100}", re.ASCII)
+# A part that may also have spaces inside it (not at either end), like "Ring White.cur".
+_SPACED_PART = re.compile(r"[A-Za-z0-9._+-](?:[A-Za-z0-9._+ -]{0,98}[A-Za-z0-9._+-])?", re.ASCII)
 
 
-def _clean_path(path):
+def _clean_path(path, spaces=False):
     """`path` as a repo-relative path with `.` parts dropped, or None if it has `..`, an empty
-    part, a leading `/` or characters outside A-Z a-z 0-9 . _ + -."""
+    part, a leading `/` or characters outside A-Z a-z 0-9 . _ + -. With `spaces`, a part may
+    also have spaces inside it (cursor files are often named like "Ring White.cur")."""
     if not isinstance(path, str) or path.startswith("/") or len(path) > 400:
         return None
+    part = _SPACED_PART if spaces else _PATH_PART
     parts = [p for p in path.split("/") if p != "."]
-    if not parts or any(p in ("", "..") or not _PATH_PART.fullmatch(p) for p in parts):
+    if not parts or any(p in ("", "..") or not part.fullmatch(p) for p in parts):
         return None
     return "/".join(parts)
 
 
-def media_path(ref, repo):
+def media_path(ref, repo, spaces=False):
     """The repo-relative path that `ref` names in `repo` ("owner/name"), or None. `ref` is a
     path (resolved against the repo root) or an https link into the same repo:
     raw.githubusercontent.com/<repo>/<ref>/<path> or github.com/<repo>/blob|raw/<ref>/<path>.
-    A link's own ref is ignored: media is always fetched at the newest version's tag."""
+    A link's own ref is ignored: media is always fetched at the newest version's tag.
+    `spaces` lets a plain path have spaces inside its parts (see _clean_path)."""
     if not isinstance(ref, str) or not isinstance(repo, str):
         return None
     ref = ref.strip()
     if "://" not in ref:
-        return _clean_path(ref)
+        return _clean_path(ref, spaces)
     ref = ref.split("#", 1)[0].split("?", 1)[0]
     owner_name = repo.lower() + "/"
     for prefix, kinds in ((RAW_PREFIX, None), ("https://github.com/", ("blob", "raw"))):
@@ -1250,7 +1255,8 @@ def image_path(ref, repo):
 
 
 def media_url(repo, tag, path):
-    return f"{RAW_PREFIX}{repo}/{tag}/{path}"
+    """The raw URL of `path` at `tag`. Spaces (only cursor paths have them) become %20."""
+    return f"{RAW_PREFIX}{repo}/{tag}/{path.replace(' ', '%20')}"
 
 
 _IMAGE_REF = ("must be a path in the plugin's repo or an https link into it "

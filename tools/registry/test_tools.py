@@ -379,6 +379,17 @@ class ThemePackIndexTests(unittest.TestCase):
             {"url": base + "cur/a.cur", "sha256": lib.sha256_hex(cur), "size": len(cur)},
             {"url": base + "cur/b.png", "sha256": lib.sha256_hex(png), "size": len(png)}])
 
+    def test_cursor_media_with_spaces_in_the_file_name(self):
+        cur = b"\0\0\2\0 a cursor file"
+        m = dict(self.manifest, themes=[], fonts=[], cursors=["cursors/Ring White.cur"])
+        self.files = [("axidps-plugin.json", json.dumps(m).encode()), ("cursors/Ring White.cur", cur)]
+        url = lib.RAW_PREFIX + "someone/card/v1.0.0/cursors/Ring%20White.cur"
+        self.r.remote[url] = cur
+        index, warnings = self.entry()
+        self.assertEqual(warnings, [])
+        self.assertEqual(index["plugins"][0]["cursor_media"],
+                         [{"url": url, "sha256": lib.sha256_hex(cur), "size": len(cur)}])
+
     def test_cursor_media_is_at_most_six(self):
         names = [f"c{i}.png" for i in range(8)]
         m = dict(self.manifest, themes=[], fonts=[], cursors=names)
