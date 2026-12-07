@@ -1,0 +1,18 @@
+{
+  "id": "darkharasho.cyber-theme",
+  "owner": "darkharasho",
+  "maintainers": [],
+  "repo": "darkharasho/axidps-cyber-theme",
+  "description": "Cyan on dark blue with a magenta line under the title.",
+  "screenshots": [
+    "media/cyber.png"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "tag": "v1.0.0",
+      "asset": "cyber-theme.zip"
+    }
+  ],
+  "elevated": []
+}

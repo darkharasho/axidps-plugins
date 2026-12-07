@@ -1,0 +1,18 @@
+{
+  "id": "darkharasho.rosewood-theme",
+  "owner": "darkharasho",
+  "maintainers": [],
+  "repo": "darkharasho/axidps-rosewood-theme",
+  "description": "Deep red wood with rose highlights and carved Cinzel titles.",
+  "screenshots": [
+    "media/rosewood.png"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "tag": "v1.0.0",
+      "asset": "rosewood-theme.zip"
+    }
+  ],
+  "elevated": []
+}

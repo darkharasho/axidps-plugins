@@ -1,0 +1,18 @@
+{
+  "id": "darkharasho.reef-theme",
+  "owner": "darkharasho",
+  "maintainers": [],
+  "repo": "darkharasho/axidps-reef-theme",
+  "description": "Warm coral bars on sea green.",
+  "screenshots": [
+    "media/reef.png"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "tag": "v1.0.0",
+      "asset": "reef-theme.zip"
+    }
+  ],
+  "elevated": []
+}

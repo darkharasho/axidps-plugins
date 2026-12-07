@@ -1,0 +1,18 @@
+{
+  "id": "darkharasho.tide-theme",
+  "owner": "darkharasho",
+  "maintainers": [],
+  "repo": "darkharasho/axidps-tide-theme",
+  "description": "See-through slate blue with thin line bars, so more of the game shows through.",
+  "screenshots": [
+    "media/tide.png"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "tag": "v1.0.0",
+      "asset": "tide-theme.zip"
+    }
+  ],
+  "elevated": []
+}

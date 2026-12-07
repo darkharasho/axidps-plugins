@@ -1,0 +1,18 @@
+{
+  "id": "darkharasho.arcade-theme",
+  "owner": "darkharasho",
+  "maintainers": [],
+  "repo": "darkharasho/axidps-arcade-theme",
+  "description": "Yellow on black in a mono font, with square corners, like an old arcade cabinet.",
+  "screenshots": [
+    "media/arcade.png"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "tag": "v1.0.0",
+      "asset": "arcade-theme.zip"
+    }
+  ],
+  "elevated": []
+}

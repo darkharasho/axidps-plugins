@@ -1,0 +1,18 @@
+{
+  "id": "darkharasho.royal-theme",
+  "owner": "darkharasho",
+  "maintainers": [],
+  "repo": "darkharasho/axidps-royal-theme",
+  "description": "Black with burning gold bars and Cinzel titles. Your own row burns brightest.",
+  "screenshots": [
+    "media/royal.png"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "tag": "v1.0.0",
+      "asset": "royal-theme.zip"
+    }
+  ],
+  "elevated": []
+}

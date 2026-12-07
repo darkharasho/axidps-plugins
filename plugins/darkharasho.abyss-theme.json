@@ -1,0 +1,18 @@
+{
+  "id": "darkharasho.abyss-theme",
+  "owner": "darkharasho",
+  "maintainers": [],
+  "repo": "darkharasho/axidps-abyss-theme",
+  "description": "Deep navy water with a soft teal glow.",
+  "screenshots": [
+    "media/abyss.png"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "tag": "v1.0.0",
+      "asset": "abyss-theme.zip"
+    }
+  ],
+  "elevated": []
+}

@@ -1,0 +1,18 @@
+{
+  "id": "darkharasho.synthwave-theme",
+  "owner": "darkharasho",
+  "maintainers": [],
+  "repo": "darkharasho/axidps-synthwave-theme",
+  "description": "Pink and violet neon with a three-colour glow along the window edge.",
+  "screenshots": [
+    "media/synthwave.png"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "tag": "v1.0.0",
+      "asset": "synthwave-theme.zip"
+    }
+  ],
+  "elevated": []
+}

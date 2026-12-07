@@ -1,0 +1,18 @@
+{
+  "id": "darkharasho.parchment-theme",
+  "owner": "darkharasho",
+  "maintainers": [],
+  "repo": "darkharasho/axidps-parchment-theme",
+  "description": "Dark ink on old paper with Cinzel titles. Easy to read on bright maps.",
+  "screenshots": [
+    "media/parchment.png"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "tag": "v1.0.0",
+      "asset": "parchment-theme.zip"
+    }
+  ],
+  "elevated": []
+}

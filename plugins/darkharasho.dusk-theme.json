@@ -1,0 +1,18 @@
+{
+  "id": "darkharasho.dusk-theme",
+  "owner": "darkharasho",
+  "maintainers": [],
+  "repo": "darkharasho/axidps-dusk-theme",
+  "description": "A violet evening sky with a coral-to-pink glow along the window edge.",
+  "screenshots": [
+    "media/dusk.png"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "tag": "v1.0.0",
+      "asset": "dusk-theme.zip"
+    }
+  ],
+  "elevated": []
+}

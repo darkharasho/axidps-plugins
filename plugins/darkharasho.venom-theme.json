@@ -1,0 +1,18 @@
+{
+  "id": "darkharasho.venom-theme",
+  "owner": "darkharasho",
+  "maintainers": [],
+  "repo": "darkharasho/axidps-venom-theme",
+  "description": "Black with burning green bars. Your own row burns brightest.",
+  "screenshots": [
+    "media/venom.png"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "tag": "v1.0.0",
+      "asset": "venom-theme.zip"
+    }
+  ],
+  "elevated": []
+}

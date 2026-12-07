@@ -1,0 +1,18 @@
+{
+  "id": "darkharasho.paper-theme",
+  "owner": "darkharasho",
+  "maintainers": [],
+  "repo": "darkharasho/axidps-paper-theme",
+  "description": "Clean white with a red accent. Easy to read on bright maps.",
+  "screenshots": [
+    "media/paper.png"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "tag": "v1.0.0",
+      "asset": "paper-theme.zip"
+    }
+  ],
+  "elevated": []
+}

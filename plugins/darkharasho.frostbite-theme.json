@@ -1,0 +1,18 @@
+{
+  "id": "darkharasho.frostbite-theme",
+  "owner": "darkharasho",
+  "maintainers": [],
+  "repo": "darkharasho/axidps-frostbite-theme",
+  "description": "Black with burning ice-blue bars. Your own row burns brightest.",
+  "screenshots": [
+    "media/frostbite.png"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "tag": "v1.0.0",
+      "asset": "frostbite-theme.zip"
+    }
+  ],
+  "elevated": []
+}

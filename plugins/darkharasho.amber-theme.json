@@ -1,0 +1,18 @@
+{
+  "id": "darkharasho.amber-theme",
+  "owner": "darkharasho",
+  "maintainers": [],
+  "repo": "darkharasho/axidps-amber-theme",
+  "description": "Honey-coloured glass bars on near-black, with uppercase titles.",
+  "screenshots": [
+    "media/amber.png"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "tag": "v1.0.0",
+      "asset": "amber-theme.zip"
+    }
+  ],
+  "elevated": []
+}

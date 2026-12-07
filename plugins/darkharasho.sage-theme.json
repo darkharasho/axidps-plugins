@@ -1,0 +1,18 @@
+{
+  "id": "darkharasho.sage-theme",
+  "owner": "darkharasho",
+  "maintainers": [],
+  "repo": "darkharasho/axidps-sage-theme",
+  "description": "A soft green-grey light theme. Easy to read on bright maps.",
+  "screenshots": [
+    "media/sage.png"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "tag": "v1.0.0",
+      "asset": "sage-theme.zip"
+    }
+  ],
+  "elevated": []
+}
