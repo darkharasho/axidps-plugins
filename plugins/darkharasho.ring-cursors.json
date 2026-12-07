@@ -1,0 +1,18 @@
+{
+  "id": "darkharasho.ring-cursors",
+  "owner": "darkharasho",
+  "maintainers": [],
+  "repo": "darkharasho/axidps-ring-cursors",
+  "description": "A glowing ring cursor with a see-through tinted fill and a tiny centre point, so you can always find your mouse in a busy fight. Six colours: white, yellow, cyan, red, green and magenta.",
+  "screenshots": [
+    "media/preview.png"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "tag": "v1.0.0",
+      "asset": "ring-cursors.zip"
+    }
+  ],
+  "elevated": []
+}
