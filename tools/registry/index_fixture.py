@@ -133,7 +133,12 @@ def make(out, index_key=None, approver_key=None):
         }
         for rel, (kind, body) in signed.items():
             _write(os.path.join(root, rel), json.dumps(lib.sign(kind, body, approver_key)))
-        index, warnings = build_index.build(root, packages, GENERATED, fetch=fetch, listed={})
+        _write(os.path.join(root, "popularity-baseline.json"),
+               json.dumps({"counts": {lib.mirror_tag(PID, VERSION): 10}}))
+        index, warnings = build_index.build(
+            root, packages, GENERATED, fetch=fetch,
+            counts={lib.mirror_tag(PID, VERSION): 52},
+            listed={PID: "2026-11-20T09:30:00Z"})
     data = build_index.render(index)
     _write(os.path.join(out, "index.json"), data)
     _write(os.path.join(out, "index.json.sig"), lib.sign_bytes(lib.INDEX_PREFIX, data, index_key) + "\n")

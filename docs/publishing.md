@@ -178,3 +178,13 @@ To become a tester, run `axidps plugin dev-key` and send the key and your GitHub
 owner (the same key as a developer pass). The owner adds you with
 `tools/registry/testers add <login> --key <key>`, which pushes a `testers/<login>` branch for a
 pull request. Only the owner's pull requests can change `testers.json`.
+
+## Popularity and listing date
+
+Each listing in the index has two extra values the Marketplace uses to sort. Players never see
+either number.
+
+- **`popularity`.** The downloads of the newest two public versions' mirrored zips since the
+  count in `popularity-baseline.json`, whichever is larger. The counts are approximate. They are
+  refreshed at most once a day, and runs in between keep the last values.
+- **`listed`.** The date of the commit that first added `plugins/<id>.json`.
