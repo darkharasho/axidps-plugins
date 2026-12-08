@@ -4,10 +4,11 @@
     "heroiclarvy.wvw-objectives"
   ],
   "grant": [
-    "position"
+    "position",
+    "enemies"
   ],
-  "expires": "2027-03-02",
+  "expires": "2027-03-08",
   "key": "lIatz88K7nMJpqoUdED2W6RkM4ifI3FxnMfyDBEAXTk=",
   "approver": "d849ed794bf2c1af",
-  "sig": "WjdFDlseq6eIwdjtXmfQUPDYblzrQfc/vfDN/8DW+k0WFvwDCI0lnqoSrKzPq0Pu+6E80TLESQCKQTMow7NLAg=="
+  "sig": "6XAYAviap6LJHSHhNYkU6Tr3/g7J7QbpZpawqL74YGV5G+MkHfRbJFE79rSQlABW1Ms4npnPgae6dOjHl76pCQ=="
 }
