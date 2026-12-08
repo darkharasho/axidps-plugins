@@ -1,0 +1,12 @@
+{
+  "id": "darkharasho.res-utility",
+  "version": "0.1.0",
+  "tree": "d9bb7626ba4df261e745295faae756fd0b0c0a07d52db9456349260f716a1407",
+  "verified": true,
+  "grant": [
+    "combat"
+  ],
+  "signed": "2026-12-08",
+  "approver": "d849ed794bf2c1af",
+  "sig": "3/FsHdZYpJdUGIjGYQ5s5xKyHGqWSUuliLDFbg0ujf9KwlNGAPO+TGX4OzqHE66QtMtIjZJy6jCFDoxlnMsyCw=="
+}
