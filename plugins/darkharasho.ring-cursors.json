@@ -3,7 +3,7 @@
   "owner": "darkharasho",
   "maintainers": [],
   "repo": "darkharasho/axidps-ring-cursors",
-  "description": "A glowing ring cursor with a see-through tinted fill and a tiny centre point, so you can always find your mouse in a busy fight. Six colours: white, yellow, cyan, red, green and magenta.",
+  "description": "Turns every game cursor into a glowing ring, coloured by what it does: red to attack, green for friendly, gold to interact and talk. A see-through tinted fill and a tiny centre point help you find your mouse in a busy fight. Six pointer colours.",
   "screenshots": [
     "media/preview.png"
   ],
@@ -11,6 +11,11 @@
     {
       "version": "1.0.0",
       "tag": "v1.0.0",
+      "asset": "ring-cursors.zip"
+    },
+    {
+      "version": "2.0.0",
+      "tag": "v2.0.0",
       "asset": "ring-cursors.zip"
     }
   ],
