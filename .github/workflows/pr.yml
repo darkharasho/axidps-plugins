@@ -75,7 +75,7 @@ jobs:
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
         run: |
-          for i in $(seq 1 45); do
+          for _ in $(seq 1 45); do
             state=$(gh pr view "$PR" -R "$REPO" --json state -q .state)
             if [ "$state" = "MERGED" ]; then gh workflow run main.yml -R "$REPO" --ref main; exit 0; fi
             if [ "$state" = "CLOSED" ]; then exit 0; fi
