@@ -17,6 +17,7 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import announce  # noqa: E402
 import build_index  # noqa: E402
 import lib  # noqa: E402
 import pr_check  # noqa: E402
@@ -235,6 +236,29 @@ def entries():
             yield entry
 
 
+def announce_changes(env, previous, new, tags):
+    """Posts new plugins and versions to Discord (announce.py); never fails the publish."""
+    webhook = env.get("DISCORD_WEBHOOK_URL")
+    if not webhook:
+        print("no DISCORD_WEBHOOK_URL; nothing announced")
+        return
+    try:
+        with open(previous, encoding="utf-8") as f:
+            old = json.load(f)
+        with open(new, encoding="utf-8") as f:
+            cur = json.load(f)
+    except (OSError, ValueError):
+        return  # no previous index: a first publish announces nothing
+
+    def notes_for(pid, version):
+        repo, tag = tags[(pid, version)]
+        return gh_json(f"repos/{repo}/releases/tags/{tag}").get("body")
+
+    n = announce.run(webhook, old, cur, notes_for, warn=warn)
+    if n:
+        print(f"announced {n} on Discord")
+
+
 def main(env):
     repo, sha = env["REPO"], env["GITHUB_SHA"]
     cache = env.get("PACKAGES")
@@ -267,6 +291,7 @@ def main(env):
         except Exception as e:  # noqa: BLE001 - popularity never stops a publish
             warn(f"download counts left out: {e}")
         release_tags = {r["tag_name"] for r in rels if isinstance(r, dict)}
+        tags = {}  # (id, version): (author repo, tag), for an update's release notes
         try:
             for entry in entries():
                 entry = with_auto(entry, marked)
@@ -278,6 +303,8 @@ def main(env):
                 for v, tree in auto_list(env, entry, packages):
                     mirror(repo, entry, v, packages, sha, auto=True, tree=tree)
                 write_entry(entry)
+                for v in entry["versions"]:
+                    tags[(entry["id"], v["version"])] = (entry["repo"], v["tag"])
         finally:
             if fetched and env.get("GITHUB_OUTPUT"):
                 with open(env["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
@@ -303,6 +330,7 @@ def main(env):
         gh("release", "upload", "index", new, os.path.join(out, "index.json.sig"), "-R", repo,
            "--clobber")
         print("index published")
+        announce_changes(env, previous, new, tags)
     return 0
 
 

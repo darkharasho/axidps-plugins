@@ -41,6 +41,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           INDEX_KEY: ${{ secrets.INDEX_KEY }}
+          # The Axi apps' releases channel; new plugins and versions are posted there.
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
         run: python3 -I tools/registry/publish.py
 
       - uses: actions/cache/save@v4
