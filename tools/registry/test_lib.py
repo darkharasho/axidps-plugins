@@ -642,7 +642,7 @@ class ThemeTests(unittest.TestCase):
 
     def test_theme_fixtures(self):
         cases = self.fixtures()
-        self.assertEqual(len(cases), 41)
+        self.assertEqual(len(cases), 65)
         for c in cases:
             got = lib.check_theme(json.dumps(c["theme"]).encode(), c["packFonts"])
             self.assertEqual(got["ok"], c["ok"], c["name"])
@@ -671,9 +671,9 @@ class ThemeTests(unittest.TestCase):
         self.assertEqual(got["theme"]["size"], 15)
         t = self.good()
         t["format"] = 1.0
-        self.assertEqual(self.check(t)["problems"], ["format: must be 1"])
+        self.assertEqual(self.check(t)["problems"], ["format: must be 1 or 2"])
         t["format"] = True
-        self.assertEqual(self.check(t)["problems"], ["format: must be 1"])
+        self.assertEqual(self.check(t)["problems"], ["format: must be 1 or 2"])
         t = self.good()
         t["label"] = "\u00e9" * 32  # 32 code points, 64 bytes
         self.assertTrue(self.check(t)["ok"])
@@ -694,6 +694,17 @@ class ThemeTests(unittest.TestCase):
         self.assertTrue(lib.check_theme(b"{", [])["problems"][0].startswith("theme: not valid JSON"))
         self.assertEqual(lib.check_theme(b" " * 9000, [])["problems"],
                          ["theme: 9000 bytes, at most 8192"])
+
+    def test_bar_mix(self):
+        self.assertEqual(lib.bar_mix("#000000", "#ffffff", 1.0), "#ffffff")
+        self.assertEqual(lib.bar_mix("#000000", "#ffffff", 0.0), "#000000")
+        self.assertEqual(lib.bar_mix("#12151b", "#7aa2f7", lib.FLAT_STRENGTH), "#29344b")
+
+    def test_class_colours_normalized(self):
+        t = self.good()
+        t["format"] = 2
+        t["classColours"] = {"guardian": "#00AAFF", "druid": "#ffffff"}
+        self.assertEqual(self.check(t)["theme"]["classColours"], {"guardian": "#00aaff"})
 
     def test_contrast_and_blood(self):
         self.assertEqual(round(lib.contrast("#000000", "#ffffff"), 1), 21.0)

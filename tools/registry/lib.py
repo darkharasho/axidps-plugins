@@ -572,7 +572,13 @@ TOKENS = ("bg", "bar", "raise", "raise-hi", "btn", "btn-hi", "line", "line-hi", 
           "dim", "faint", "accent", "accent-hi", "accent-line", "accent-soft", "good", "bad", "tip")
 # Fonts AxiDPS ships, usable by any theme. `system` is the platform's UI font.
 BUNDLED_FONTS = ("IBM Plex Sans", "Fira Code", "Lato", "Cinzel", "system")
-THEME_FORMAT = 1
+THEME_FORMAT = 2
+CLASSES = ("guardian", "warrior", "engineer", "ranger", "thief", "elementalist", "mesmer",
+           "necromancer", "revenant")
+DEFAULT_CLASS = ("#72c1d9", "#ffd166", "#d09c59", "#8cdc82", "#c08f95", "#f68a87", "#b679d5",
+                 "#52a76f", "#d16e5a")
+FLAT_STRENGTH = 56.0 / 255.0
+GLASS_STRENGTH = 85.0 / 255.0
 MAX_THEMES = 8
 MAX_FONTS = 4
 MAX_FONT_BYTES = 512 * 1024
@@ -583,10 +589,11 @@ FAINT_CONTRAST = 3.0
 _THEME_KEYS = ("format", "id", "label", "colours", "font", "titleFont", "size", "corners",
                "controlCorners", "border", "rowHeight", "titleHeight", "titleBar", "rows", "caps",
                "bars", "blood", "effects", "titleSpacing", "titleScale", "meName", "nameEdge",
-               "look")
+               "look", "barColour", "barOne", "finish", "barStrength", "meBar", "meBarColour",
+               "classColours", "names")
 _NUMBERS = (("size", 10, 15), ("corners", 0, 16), ("controlCorners", 0, 10), ("border", 0, 2),
             ("rowHeight", 16, 26), ("titleHeight", 22, 40), ("titleSpacing", 0, 0.4),
-            ("titleScale", 0.8, 1.4))
+            ("titleScale", 0.8, 1.4), ("barStrength", 0.2, 1.0))
 _BLOOD = ("from", "to", "end", "meFrom", "meTo", "meEnd")
 _EFFECTS = ("windowLight", "edgeGlow", "titleSeam", "icons")
 _HEX = re.compile(r"#[0-9a-fA-F]{6}", re.ASCII)
@@ -638,6 +645,14 @@ def _luminance(h):
         return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
     r, g, b = _rgb(h)
     return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+
+
+def bar_mix(bg, colour, strength):
+    """theme.rs `bar_mix`: `colour` mixed over `bg` at `strength` (0-1); the alpha is rounded to
+    a whole 0-255 step first. round(x) = floor(x + 0.5). Lower-case `#rrggbb`."""
+    a = math.floor(strength * 255.0 + 0.5) / 255.0
+    b, c = _rgb(bg), _rgb(colour)
+    return _hexs([min(255, max(0, math.floor(b[i] + (c[i] - b[i]) * a + 0.5))) for i in range(3)])
 
 
 def contrast(a, b):
@@ -766,7 +781,7 @@ def _theme_blood(v, out, warn):
     return b if len(out) == before else None
 
 
-def _theme_effects(v, out, warn):
+def _theme_effects(v, fmt, out, warn):
     if not isinstance(v, dict):
         out.append("effects: must be an object")
         return None
@@ -788,9 +803,13 @@ def _theme_effects(v, out, warn):
         else:
             e[k] = lst
     if "icons" in v:
-        s = _choice("effects.icons", v["icons"], ("colour", "bleach"), out)
-        if s is not None:
-            e["icons"] = s
+        if fmt == 1 and v["icons"] == "hidden":
+            out.append('effects.icons: "hidden" needs "format": 2')
+        else:
+            lst = ("colour", "bleach", "hidden") if fmt == 2 else ("colour", "bleach")
+            s = _choice("effects.icons", v["icons"], lst, out)
+            if s is not None:
+                e["icons"] = s
     _unknown(v, "effects.", _EFFECTS, warn)
     return e
 
@@ -844,10 +863,18 @@ def check_theme(data, pack_fonts):
         out.append("format: missing")
     elif isinstance(f, int) and not isinstance(f, bool) and f > THEME_FORMAT:
         return fail("format: needs a newer AxiDPS")
-    elif isinstance(f, int) and not isinstance(f, bool) and f == THEME_FORMAT:
-        t["format"] = THEME_FORMAT
+    elif isinstance(f, int) and not isinstance(f, bool) and f in (1, 2):
+        t["format"] = f
     else:
-        out.append(f"format: must be {THEME_FORMAT}")
+        out.append("format: must be 1 or 2")
+    fmt = f if isinstance(f, int) and not isinstance(f, bool) and f in (1, 2) else None
+    v2 = fmt == 2
+    if fmt == 1:
+        for k in _THEME_KEYS[23:]:
+            if k in o:
+                out.append(f'format: "{k}" needs "format": 2')
+    if v2 and "bars" in o:
+        out.append("bars: not in format 2 (use barColour and finish)")
 
     def required_str(k):
         if k not in o:
@@ -888,12 +915,19 @@ def check_theme(data, pack_fonts):
             out.append("titleFont: must be a string")
 
     for k, lo, hi in _NUMBERS:
+        if k == "barStrength" and not v2:
+            continue
         if k in o:
             n = _clamp(k, o[k], lo, hi, out, warn)
             if n is not None:
                 t[k] = n
-    for k, choices in (("titleBar", ("fill", "flat", "line")), ("rows", ("fill", "line", "row")),
-                       ("bars", ("plain", "glass", "blood"))):
+    choices_list = [("titleBar", ("fill", "flat", "line")), ("rows", ("fill", "line", "row"))]
+    if v2:
+        choices_list += [("barColour", ("class", "one", "gradient")), ("finish", ("flat", "glass")),
+                         ("meBar", ("same", "bright", "own")), ("names", ("text", "class"))]
+    else:
+        choices_list.append(("bars", ("plain", "glass", "blood")))
+    for k, choices in choices_list:
         if k in o:
             s = _choice(k, o[k], choices, out)
             if s is not None:
@@ -913,17 +947,51 @@ def check_theme(data, pack_fonts):
         else:
             out.append("meName: must be a colour name")
 
-    blood_bars = o.get("bars") == "blood"
+    bar_colour = o.get("barColour") if v2 else None
+    me_bar = o.get("meBar") if v2 else None
+    bar_one = me_bar_colour = None
+    if v2:
+        for k, owner, mode, want in (("barOne", "barColour", bar_colour, "one"),
+                                     ("meBarColour", "meBar", me_bar, "own")):
+            if k in o:
+                if mode != want:
+                    out.append(f'{k}: only with {owner} "{want}"')
+                else:
+                    h = _hex_field(k, o[k], out)
+                    if h is not None:
+                        t[k] = h
+                        if k == "barOne":
+                            bar_one = h
+                        else:
+                            me_bar_colour = h
+            elif mode == want:
+                out.append(f'{k}: missing ({owner} "{want}" needs it)')
+
+    blood_bars = (bar_colour == "gradient") if v2 else o.get("bars") == "blood"
     blood = None
     if "blood" in o:
         if not blood_bars:
-            out.append('blood: only with bars "blood"')
+            out.append('blood: only with barColour "gradient"' if v2
+                       else 'blood: only with bars "blood"')
         else:
             blood = _theme_blood(o["blood"], out, warn)
     if blood is not None:
         t["blood"] = blood
+    class_colours = {}
+    if v2 and "classColours" in o:
+        cc = o["classColours"]
+        if not isinstance(cc, dict):
+            out.append("classColours: must be an object")
+        else:
+            for k in CLASSES:
+                if k in cc:
+                    h = _hex_field(f"classColours.{k}", cc[k], out)
+                    if h is not None:
+                        class_colours[k] = h
+            _unknown(cc, "classColours.", CLASSES, warn)
+            t["classColours"] = dict(class_colours)
     if "effects" in o:
-        e = _theme_effects(o["effects"], out, warn)
+        e = _theme_effects(o["effects"], fmt, out, warn)
         if e is not None:
             t["effects"] = e
     if "look" in o:
@@ -943,6 +1011,19 @@ def check_theme(data, pack_fonts):
                 _floor(out, "text", f"blood.{k}", colours["text"], b[k], TEXT_CONTRAST)
             for k in ("meFrom", "meTo"):
                 _floor(out, "white", f"blood.{k}", "#ffffff", b[k], TEXT_CONTRAST)
+        if bar_colour == "one" and bar_one is not None:
+            s = t.get("barStrength")
+            if s is None:
+                s = GLASS_STRENGTH if o.get("finish") == "glass" else FLAT_STRENGTH
+            _floor(out, "text", "barOne", colours["text"], bar_mix(colours["bg"], bar_one, s),
+                   TEXT_CONTRAST)
+        if v2 and o.get("names") == "class":
+            for i, name in enumerate(CLASSES):
+                fg = class_colours.get(name, DEFAULT_CLASS[i])
+                for bg in ("bg", "raise"):
+                    _floor(out, name, bg, fg, colours[bg], TEXT_CONTRAST)
+        if me_bar_colour is not None:
+            _floor(out, "white", "meBarColour", "#ffffff", me_bar_colour, TEXT_CONTRAST)
         t["colours"] = colours
     if out:
         return {"ok": False, "theme": None, "problems": out, "warnings": []}
