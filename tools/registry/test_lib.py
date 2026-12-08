@@ -314,6 +314,8 @@ class ManifestTests(unittest.TestCase):
             lambda m: m.update(api=1.5),
             lambda m: m.update(api=True),
             lambda m: m.update(author=3),
+            lambda m: m.update(summary=3),
+            lambda m: m.update(summary="Ring cursors for every game cursor, with six colours"),
             lambda m: m.update(permissions=["fight", "nope"]),
             lambda m: m.update(network=["https://x.com"]),
             lambda m: m.update(network=["127.0.0.1"]),
@@ -335,6 +337,7 @@ class ManifestTests(unittest.TestCase):
             self.assertTrue(self.problems(edit), i)
         ok = [
             lambda m: m.update(network=["*.example.com"], author="someone"),
+            lambda m: m.update(summary=" " + "é" * 40 + " "),
             lambda m: m.update(permissions=["fight", "world", "textures"]),
             lambda m: m.update(version="1.0.0-beta.1+build.5"),
             lambda m: m["windows"][0].update(icon="unknown-icon", place="below-meter", open=True),

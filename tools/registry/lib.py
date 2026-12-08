@@ -69,6 +69,8 @@ PRIVILEGED = ("outline",)
 # unlock nothing, and the API that ships later is what the review has to judge.
 RESERVED = ()
 MAX_HOTKEYS = 8
+# manifest.rs SUMMARY_MAX: the hub sidebar's one-line summary.
+SUMMARY_MAX = 40
 MAX_CHANNELS = 8
 # The GW2 API's permissions, the ones a manifest's `gw2api` may list.
 GW2API_SCOPES = ("account", "builds", "characters", "guilds", "inventories", "progression", "pvp",
@@ -478,6 +480,11 @@ def manifest_problems(data, files):
     if not isinstance(author, str):
         out.append("author: must be a string")
         author = ""
+    summary = o.get("summary", "")
+    if not isinstance(summary, str):
+        out.append("summary: must be a string")
+    elif len(summary.strip()) > SUMMARY_MAX:
+        out.append(f"summary: at most {SUMMARY_MAX} characters")
     api, newer_api = 0, False
     a = o.get("api")
     if "api" not in o:
