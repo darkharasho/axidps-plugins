@@ -1,0 +1,18 @@
+{
+  "id": "darkharasho.tyria-cursors",
+  "owner": "darkharasho",
+  "maintainers": [],
+  "repo": "darkharasho/axidps-tyria-cursors",
+  "description": "Flat, sharp redraws of the game's own cursors: same shapes and colours, a dark outline and one soft highlight, crisp up to 128 pixels. The main pointer also comes in white, silver, blue, purple and pink.",
+  "screenshots": [
+    "media/preview.png"
+  ],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "tag": "v1.0.0",
+      "asset": "tyria-cursors.zip"
+    }
+  ],
+  "elevated": []
+}
