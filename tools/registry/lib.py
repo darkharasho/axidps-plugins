@@ -586,6 +586,8 @@ MAX_FONTS_BYTES = 1024 * 1024
 MAX_THEME_BYTES = 8 * 1024
 TEXT_CONTRAST = 4.5
 FAINT_CONTRAST = 3.0
+# Class-coloured names on their own class bar (the same hue behind) only have to stand apart.
+BAR_NAME_CONTRAST = 3.0
 _THEME_KEYS = ("format", "id", "label", "colours", "font", "titleFont", "size", "corners",
                "controlCorners", "border", "rowHeight", "titleHeight", "titleBar", "rows", "caps",
                "bars", "blood", "effects", "titleSpacing", "titleScale", "meName", "nameEdge",
@@ -653,6 +655,12 @@ def bar_mix(bg, colour, strength):
     a = math.floor(strength * 255.0 + 0.5) / 255.0
     b, c = _rgb(bg), _rgb(colour)
     return _hexs([min(255, max(0, math.floor(b[i] + (c[i] - b[i]) * a + 0.5))) for i in range(3)])
+
+
+def bright(colour):
+    """theme.rs `bright`: your own bar with meBar "bright", each channel lifted 35% of the way to
+    white. round(x) = floor(x + 0.5). Lower-case `#rrggbb`."""
+    return _hexs([min(255, math.floor(c + (255 - c) * 0.35 + 0.5)) for c in _rgb(colour)])
 
 
 def contrast(a, b):
@@ -836,7 +844,10 @@ def _theme_look(v, out, warn):
 
 
 def _floor(out, fg_name, bg_name, fg, bg, need):
-    r = contrast(fg, bg)
+    _floor_ratio(out, fg_name, bg_name, contrast(fg, bg), need)
+
+
+def _floor_ratio(out, fg_name, bg_name, r, need):
     if r < need:
         shown = math.floor(r * 10) / 10
         out.append(f"contrast: {fg_name} on {bg_name} is {shown:.1f}:1, needs {need:g}:1")
@@ -947,8 +958,9 @@ def check_theme(data, pack_fonts):
         else:
             out.append("meName: must be a colour name")
 
-    bar_colour = o.get("barColour") if v2 else None
-    me_bar = o.get("meBar") if v2 else None
+    # theme.rs reads these with as_str: anything but a string counts as left out.
+    bar_colour = o.get("barColour") if v2 and isinstance(o.get("barColour"), str) else None
+    me_bar = o.get("meBar") if v2 and isinstance(o.get("meBar"), str) else None
     bar_one = me_bar_colour = None
     if v2:
         for k, owner, mode, want in (("barOne", "barColour", bar_colour, "one"),
@@ -1005,23 +1017,57 @@ def check_theme(data, pack_fonts):
             for bg in ("bg", "bar", "raise"):
                 _floor(out, fg, bg, colours[fg], colours[bg], TEXT_CONTRAST)
         _floor(out, "faint", "bg", colours["faint"], colours["bg"], FAINT_CONTRAST)
+        gradient = None
         if blood_bars and ("blood" not in o or blood is not None):
             b = blood if blood is not None else blood_from(colours["accent"], colours["accent-line"])
+            gradient = b
             for k in ("from", "to"):
                 _floor(out, "text", f"blood.{k}", colours["text"], b[k], TEXT_CONTRAST)
             for k in ("meFrom", "meTo"):
                 _floor(out, "white", f"blood.{k}", "#ffffff", b[k], TEXT_CONTRAST)
+        class_bars = v2 and bar_colour in (None, "class")
+
+        def cls(i):
+            return class_colours.get(CLASSES[i], DEFAULT_CLASS[i])
+
+        # Class and one bars mix in at the theme's strength (or its finish's); gradient at full.
+        strength = t.get("barStrength")
+        if strength is None:
+            if bar_colour not in (None, "class", "one"):
+                strength = 1.0
+            else:
+                strength = GLASS_STRENGTH if o.get("finish") == "glass" else FLAT_STRENGTH
+
+        def mix(c):
+            return bar_mix(colours["bg"], c, strength)
+
+        text = colours["text"]
         if bar_colour == "one" and bar_one is not None:
-            s = t.get("barStrength")
-            if s is None:
-                s = GLASS_STRENGTH if o.get("finish") == "glass" else FLAT_STRENGTH
-            _floor(out, "text", "barOne", colours["text"], bar_mix(colours["bg"], bar_one, s),
-                   TEXT_CONTRAST)
+            _floor(out, "text", "barOne", text, mix(bar_one), TEXT_CONTRAST)
+        if class_bars:
+            for i, name in enumerate(CLASSES):
+                _floor(out, "text", f"{name} bar", text, mix(cls(i)), TEXT_CONTRAST)
+        if me_bar == "bright":
+            if bar_colour == "one" and bar_one is not None:
+                _floor(out, "text", "your bright bar", text, mix(bright(bar_one)), TEXT_CONTRAST)
+            elif class_bars:
+                for i, name in enumerate(CLASSES):
+                    _floor(out, "text", f"your bright {name} bar", text, mix(bright(cls(i))),
+                           TEXT_CONTRAST)
         if v2 and o.get("names") == "class":
             for i, name in enumerate(CLASSES):
-                fg = class_colours.get(name, DEFAULT_CLASS[i])
                 for bg in ("bg", "raise"):
-                    _floor(out, name, bg, fg, colours[bg], TEXT_CONTRAST)
+                    _floor(out, name, bg, cls(i), colours[bg], TEXT_CONTRAST)
+            for i, name in enumerate(CLASSES):
+                fg = cls(i)
+                if bar_colour == "one":
+                    if bar_one is not None:
+                        _floor(out, name, "barOne", fg, mix(bar_one), TEXT_CONTRAST)
+                elif class_bars:
+                    _floor(out, name, "its bar", fg, mix(fg), BAR_NAME_CONTRAST)
+                elif gradient is not None:
+                    low = min(contrast(fg, mix(gradient["from"])), contrast(fg, mix(gradient["to"])))
+                    _floor_ratio(out, name, "blood", low, TEXT_CONTRAST)
         if me_bar_colour is not None:
             _floor(out, "white", "meBarColour", "#ffffff", me_bar_colour, TEXT_CONTRAST)
         t["colours"] = colours

@@ -642,7 +642,7 @@ class ThemeTests(unittest.TestCase):
 
     def test_theme_fixtures(self):
         cases = self.fixtures()
-        self.assertEqual(len(cases), 65)
+        self.assertEqual(len(cases), 77)
         for c in cases:
             got = lib.check_theme(json.dumps(c["theme"]).encode(), c["packFonts"])
             self.assertEqual(got["ok"], c["ok"], c["name"])
