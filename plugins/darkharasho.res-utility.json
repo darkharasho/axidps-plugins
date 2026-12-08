@@ -1,0 +1,24 @@
+{
+  "id": "darkharasho.res-utility",
+  "owner": "darkharasho",
+  "maintainers": [],
+  "repo": "darkharasho/axidps-res-utility",
+  "description": "Who in your squad cast Illusion of Life, Battle Standard or Spirit of Nature, how many downed squad mates each cast reached, and how many stayed up. See how your res casts compare.",
+  "icon": "activity",
+  "thumbnail": "media/thumb.png",
+  "screenshots": [
+    "media/window.png",
+    "media/casts.png"
+  ],
+  "versions": [
+    {
+      "version": "0.1.0",
+      "tag": "v0.1.0",
+      "asset": "res-utility.zip"
+    }
+  ],
+  "elevated": [
+    "combat"
+  ],
+  "verify": true
+}
