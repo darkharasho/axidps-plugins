@@ -1,0 +1,16 @@
+{
+  "id": "heroiclarvy.my-theme-theme",
+  "owner": "HeroicLarvy",
+  "maintainers": [],
+  "repo": "HeroicLarvy/axidps-my-theme-theme",
+  "description": "Necro, a theme made with the AxiDPS theme editor.",
+  "icon": "palette",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "tag": "v1.0.0",
+      "asset": "my-theme-theme.zip"
+    }
+  ],
+  "elevated": []
+}
