@@ -1,0 +1,16 @@
+{
+  "id": "skavok.my-theme-theme",
+  "owner": "skavok",
+  "maintainers": [],
+  "repo": "skavok/axidps-my-theme-theme",
+  "description": "BreakNthemes, a theme made with the AxiDPS theme editor.",
+  "icon": "palette",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "tag": "v1.0.0",
+      "asset": "my-theme-theme.zip"
+    }
+  ],
+  "elevated": []
+}
