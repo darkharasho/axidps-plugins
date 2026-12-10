@@ -1,8 +1,13 @@
 {
-  "seq": 2,
+  "seq": 3,
   "versions": [],
   "verifications": [],
-  "ids": [],
+  "ids": [
+    {
+      "id": "darkharasho.squad-cooldowns",
+      "reason": "Withdrawn by its author: it showed squad mates' cooldowns, which the game doesn't show you."
+    }
+  ],
   "passes": [],
   "standing": [
     {
@@ -12,5 +17,5 @@
     }
   ],
   "approver": "d849ed794bf2c1af",
-  "sig": "vTrlrn72hnT7ie5VDD3/7DAyWw5UOssCQQ/NBF+VbQhrusCLsXLo9eE62wzT3pC7MWwmFEsTaoaBRlOdgkPVBg=="
+  "sig": "M49h86PHHuVfd80iMdZ35SdBdJStorZXPw6i1m05fGuub4Qto8pi5zU6XFIV9WWuOBbAQTqt4TCE3rY7tRRMAQ=="
 }
