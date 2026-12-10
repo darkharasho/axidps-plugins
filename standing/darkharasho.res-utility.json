@@ -1,9 +1,10 @@
 {
   "id": "darkharasho.res-utility",
   "grant": [
-    "combat"
+    "combat",
+    "fight-live"
   ],
-  "signed": "2026-12-08",
+  "signed": "2026-12-10",
   "approver": "d849ed794bf2c1af",
-  "sig": "MmRLAqlHU40W0Ay77AFK84EBt22KY7rXpH4fxX5xw3+HLLiIX05Qeg4wcNfJJCkX7/Be1iDOS00z3hGU5+9QDA=="
+  "sig": "TSi9ZEyflQhfLcXuNUW5Wyejkamec7qaaYe1D082kcjdTbHxUDQTm+AOCkGflYcPmwUChhGXYWM1xsnpjnBtDw=="
 }
