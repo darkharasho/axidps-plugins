@@ -1,0 +1,12 @@
+{
+  "id": "darkharasho.combat-text",
+  "version": "0.3.1",
+  "tree": "07e712a221e56a58e804335b54fd5ea743594eff0713386c5e5b3e94dcad07ea",
+  "verified": true,
+  "grant": [
+    "combat"
+  ],
+  "signed": "2026-12-10",
+  "approver": "d849ed794bf2c1af",
+  "sig": "gPd/LDO8hJRpk3I52MJBX5C0IXe7T+8tBSAY7Rb+i2rxsbt9pVLwBnyW7o9ZFhjan1Zgv+IbgWwL0pV3B5vMCQ=="
+}
