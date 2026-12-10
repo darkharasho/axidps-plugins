@@ -26,9 +26,10 @@ only if all of these hold:
         exact time left on buffs, no other players' cooldowns, no hidden buffs. Your own
         subgroup only as the party view shows it.
   - [ ] **Does it show the enemy's make-up during the fight?** With `enemies` or `combat`, no live
-        enemy classes, specs, counts, positions or cooldowns. Recaps after the fight are fine.
-  - [ ] **Does it play for you?** No rotation helper for real fights, no timers on enemy casts,
-        no input on the player's behalf.
+        enemy classes, specs, positions or cooldowns (a live count is fine). Recaps after the
+        fight are fine.
+  - [ ] **Does it play for you?** No rotation helper during real fights (practice tools used
+        out of combat are fine), no timers on enemy casts, no input on the player's behalf.
   - [ ] **Would a player without it be worse off in that fight?**
 - [ ] **World markers are the player's choice.** With `world`, markers come from something the
       player set up or turned on, and a squad-wide marker (commander, squad mates) can be turned
