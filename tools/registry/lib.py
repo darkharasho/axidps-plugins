@@ -62,7 +62,7 @@ ICONS = GLYPHS + tuple(n for n in LUCIDE if n not in GLYPHS)
 BASIC = ("fight", "squad", "game", "wvw")
 # gw2api is basic in axidps 1.0.25 and later, but stays here while clients up to 1.0.24 are around:
 # they load a gw2api plugin only with an approval for it. Granting it is harmless to newer ones.
-# fight-live (axidps 1.4.1 and later): the fight feed as it happens; plain `fight` comes 3 s late.
+# fight-live (axidps 1.5.0 and later): the fight feed as it happens; plain `fight` comes 3 s late.
 DEEPER = ("fight-live", "world", "position", "enemies", "textures", "combat", "logs", "build", "gw2api", "files")
 PRIVILEGED = ("outline",)
 # Deeper permissions no axidps release has an API for yet. A manifest may name them, but no
