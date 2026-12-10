@@ -125,8 +125,10 @@ with a pull request as in step 3. Set `"auto": false` in your entry to turn this
 Set `"verify": true` to ask for verification. The owner reviews the package against
 [the checklist](verification.md). A verified version gets the Verified badge.
 
-The deeper permissions are `world`, `position`, `enemies`, `textures`, `combat`, `logs`,
-`build`, `gw2api` and `files`. `files` gives the plugin a folder on the player's PC (up to 1 GB) for what it
+The deeper permissions are `fight-live`, `world`, `position`, `enemies`, `textures`, `combat`, `logs`,
+`build`, `gw2api` and `files`. `fight-live` gives the fight numbers as they happen (with plain
+`fight` they come 3 seconds late); ask for it only if the plugin needs them mid-fight, and the
+review checks that use against the [AxiDPS tenets](https://dps.axi.link/docs/tenets/). `files` gives the plugin a folder on the player's PC (up to 1 GB) for what it
 downloads from its `network` hosts and what the player picks. `gw2api` hands the plugin GW2 API subtokens for the player's account,
 limited to the GW2 API permissions the manifest's `gw2api` field lists (like
 `"gw2api": ["account", "wallet"]`); list only the ones the plugin uses. A version
