@@ -1,0 +1,13 @@
+{
+  "id": "darkharasho.res-utility",
+  "version": "0.2.0",
+  "tree": "296d1dc6b06c4141451418bd777891f2196ab49438895a480a2c204e40ca7e57",
+  "verified": true,
+  "grant": [
+    "combat",
+    "fight-live"
+  ],
+  "signed": "2026-12-10",
+  "approver": "d849ed794bf2c1af",
+  "sig": "sYJ6WxN2CkpjFfEfpqKjvPA8fx2tPESBCusmXIia87pexHvo+X1c2ODI5VO9/7XLoYYS8/VOfFyCiCrEo/t8Aw=="
+}
