@@ -8,7 +8,7 @@ only if all of these hold:
       allowed with its source next to it in the package.
 - [ ] **Every network domain explained.** Each host in `network` is listed in the README with
       what the plugin sends there and gets back.
-- [ ] **Every deeper permission explained.** Each of `world`, `position`, `enemies`, `textures`,
+- [ ] **Every deeper permission explained.** Each of `fight-live`, `world`, `position`, `enemies`, `textures`,
       `combat`, `logs`, `build`, `gw2api` or `files` the manifest asks for is explained in the README, with what it does in game.
 - [ ] **GW2 API scopes match.** With `gw2api`, each GW2 API permission in the manifest's
       `gw2api` list is one the plugin uses, and the README says what it reads with it. Nothing
@@ -18,9 +18,21 @@ only if all of these hold:
 - [ ] **What leaves the machine.** With `position`, `combat`, `logs`, `build` or `gw2api`, nothing derived from
       them is sent to a `network` host unless the README says so. A `logs` uploader names the
       site it uploads to and says whether it uploads every log or only ones the player picks.
-- [ ] **Nothing that plays for you.** With `combat`, `position` or `build`, the plugin only shows
-      information. It doesn't call out what to press or when (rotation helpers, auto-timers on
-      enemy casts).
+- [ ] **`fight-live` is needed.** With `fight-live`, the plugin shows something that's no use
+      3 seconds late (a live meter). A recap, log or stats page needs only `fight`.
+- [ ] **Follows the [AxiDPS tenets](https://dps.axi.link/docs/tenets/).** Every answer is no:
+  - [ ] **Does it tell you to act right now?** No alert, sound, voice, flash, toast, colour
+        change or countdown that fires on something in the fight and nudges the player to
+        re-apply, dodge, move, cleanse or press something.
+  - [ ] **Does it show something you couldn't otherwise see?** No other subgroups' boons, no
+        exact time left on buffs, no other players' cooldowns, no hidden buffs. Your own
+        subgroup only as the party view shows it.
+  - [ ] **Does it show the enemy's make-up during the fight?** With `enemies` or `combat`, no live
+        enemy classes, specs, positions or cooldowns (a live count is fine). Recaps after the
+        fight are fine.
+  - [ ] **Does it play for you?** No rotation helper during real fights (practice tools used
+        out of combat are fine), no timers on enemy casts, no input on the player's behalf.
+  - [ ] **Would a player without it be worse off in that fight?**
 - [ ] **World markers are the player's choice.** With `world`, markers come from something the
       player set up or turned on, and a squad-wide marker (commander, squad mates) can be turned
       off in the plugin.
