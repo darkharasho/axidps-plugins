@@ -1,5 +1,5 @@
 {
-  "seq": 3,
+  "seq": 4,
   "versions": [],
   "verifications": [],
   "ids": [
@@ -14,8 +14,13 @@
       "id": "darkharasho.session-stats",
       "sig": "75YxeVN71n8Rjlb7gLF1a/tSqg+ro+oUXC7YLKnWYuzSZMinUL9ml2PHXpKPxf+IlN1xhf2EkBXU9UTjVOkJCg==",
       "reason": "replaced by a newer standing approval"
+    },
+    {
+      "id": "darkharasho.conditions",
+      "sig": "eceP/gEeaAy8XzW/dKVbU+JuxxLMBe0c3o/xi7G/kwqisDUII6vqXnVX+iP1ScFAJlvd1lvWFKhRe/wI+IAeDQ==",
+      "reason": "replaced by a newer standing approval"
     }
   ],
   "approver": "d849ed794bf2c1af",
-  "sig": "M49h86PHHuVfd80iMdZ35SdBdJStorZXPw6i1m05fGuub4Qto8pi5zU6XFIV9WWuOBbAQTqt4TCE3rY7tRRMAQ=="
+  "sig": "KZlnrhcsPWJ5j25wJJ1gpoph14KUyDXs7wJW/wo25QWHjaGlzjrUsjo/lHO01KoGimc9FR66mr/RkoRfCgAeAg=="
 }

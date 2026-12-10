@@ -1,0 +1,13 @@
+{
+  "id": "darkharasho.conditions",
+  "version": "0.2.0",
+  "tree": "2b9bc7e8af2c95b1de052aa2e2585e080e55afb91dcc49c1a457bb74109daab7",
+  "verified": true,
+  "grant": [
+    "combat",
+    "fight-live"
+  ],
+  "signed": "2026-12-10",
+  "approver": "d849ed794bf2c1af",
+  "sig": "J+Ust6udmgIT3HtbwxGzIzYK5zPaH6m8gWHxziL7x/6WOfWEZWPGaTQRf0+ceCM9yU2ejvnt/48D+/KYnylgBQ=="
+}
