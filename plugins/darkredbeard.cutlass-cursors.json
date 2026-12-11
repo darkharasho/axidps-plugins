@@ -1,0 +1,18 @@
+{
+  "id": "darkredbeard.cutlass-cursors",
+  "owner": "darkredbeard",
+  "maintainers": [],
+  "repo": "mutinylaboratories/axidps-cutlass-cursors",
+  "description": "A pirate cutlass for your pointer in steel, gold, crimson or pink, each plain or with a glow. You click with the very tip of the blade: the tip is the hotspot, and every size from 32 to 128 pixels has its own picture, so nothing is scaled or blurred. Eight pointer colours.",
+  "screenshots": [
+    "docs/cursors.png"
+  ],
+  "versions": [
+    {
+      "version": "1.1.0",
+      "tag": "v1.1.0",
+      "asset": "cutlass-cursors.zip"
+    }
+  ],
+  "elevated": []
+}
