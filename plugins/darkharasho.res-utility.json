@@ -20,11 +20,15 @@
       "version": "0.2.0",
       "tag": "v0.2.0",
       "asset": "res-utility.zip"
+    },
+    {
+      "version": "0.3.0",
+      "tag": "v0.3.0",
+      "asset": "res-utility.zip"
     }
   ],
   "elevated": [
-    "combat",
-    "fight-live"
+    "combat"
   ],
   "verify": true
 }
