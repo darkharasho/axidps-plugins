@@ -1,0 +1,21 @@
+{
+  "id": "darkharasho.axiforge-guild-comps",
+  "owner": "darkharasho",
+  "maintainers": [],
+  "repo": "darkharasho/axidps-guild-comps",
+  "description": "Your guild's active AxiForge comps in a hub page. Opens on the build for the character you're playing and shows where your traits, skills and gear differ from it, live as you swap.",
+  "icon": "users",
+  "thumbnail": "media/thumb.png",
+  "versions": [
+    {
+      "version": "0.1.0",
+      "tag": "v0.1.0",
+      "asset": "axiforge-guild-comps.zip"
+    }
+  ],
+  "elevated": [
+    "build",
+    "gw2api"
+  ],
+  "verify": true
+}
