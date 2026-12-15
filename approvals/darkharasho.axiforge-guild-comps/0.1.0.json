@@ -1,0 +1,13 @@
+{
+  "id": "darkharasho.axiforge-guild-comps",
+  "version": "0.1.0",
+  "tree": "a0e092d10e11fe7c6b27c894c6d8886c8669abdc93df001b52c26e5a06a638d7",
+  "verified": true,
+  "grant": [
+    "build",
+    "gw2api"
+  ],
+  "signed": "2026-12-15",
+  "approver": "d849ed794bf2c1af",
+  "sig": "dw3WjlkqM90sD9+JRqrIEMgkoknWFD4bxrMI2c2jPKwcEZJcpXtfRYzKp1HDN9STkVxtKUoZzltKIBWV4c/uDQ=="
+}
