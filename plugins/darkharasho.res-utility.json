@@ -25,6 +25,11 @@
       "version": "0.3.0",
       "tag": "v0.3.0",
       "asset": "res-utility.zip"
+    },
+    {
+      "version": "0.3.1",
+      "tag": "v0.3.1",
+      "asset": "res-utility.zip"
     }
   ],
   "elevated": [
