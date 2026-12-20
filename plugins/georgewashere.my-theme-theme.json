@@ -1,0 +1,16 @@
+{
+  "id": "georgewashere.my-theme-theme",
+  "owner": "GeorgeWashere",
+  "maintainers": [],
+  "repo": "GeorgeWashere/axidps-my-theme-theme",
+  "description": "My theme, a theme made with the AxiDPS theme editor.",
+  "icon": "palette",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "tag": "v1.0.0",
+      "asset": "my-theme-theme.zip"
+    }
+  ],
+  "elevated": []
+}
