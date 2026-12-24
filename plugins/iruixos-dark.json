@@ -1,0 +1,65 @@
+{
+  "format": 1,
+  "id": "iruixos-dark",
+  "label": "iruixos Dark",
+  "colours": {
+    "bg": "#141116",
+    "bar": "#211c23",
+    "raise": "#322a33",
+    "raise-hi": "#403641",
+    "btn": "#322a33",
+    "btn-hi": "#473b49",
+    "line": "#473b49",
+    "line-hi": "#785968",
+    "text": "#f9f6fa",
+    "title": "#f9f6fa",
+    "dim": "#b2a8b6",
+    "faint": "#a598a8",
+    "accent": "#ff99cb",
+    "accent-hi": "#ffb382",
+    "accent-line": "#fb4a79",
+    "accent-soft": "#492035",
+    "good": "#94dbac",
+    "bad": "#ff898d",
+    "tip": "#211c23"
+  },
+  "font": "IBM Plex Sans",
+  "size": 13,
+  "corners": 6,
+  "controlCorners": 4,
+  "border": 1,
+  "rowHeight": 21,
+  "titleHeight": 29,
+  "titleSpacing": 0.045,
+  "titleScale": 1.05,
+  "titleBar": "fill",
+  "rows": "fill",
+  "bars": "blood",
+  "blood": {
+    "from": "#781450",
+    "to": "#852741",
+    "end": "#8a491d",
+    "meFrom": "#b81778",
+    "meTo": "#b52f54",
+    "meEnd": "#a95119"
+  },
+  "caps": false,
+  "nameEdge": true,
+  "meName": "text",
+  "effects": {
+    "edgeGlow": [
+      "#f527a5",
+      "#fb4a79",
+      "#ff923e"
+    ],
+    "titleSeam": [
+      "#f527a5",
+      "#ff923e"
+    ],
+    "icons": "colour"
+  },
+  "look": {
+    "opacity": 0.94,
+    "blur": 1
+  }
+}
