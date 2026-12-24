@@ -1,0 +1,17 @@
+{
+  "id": "iruixos.dark",
+  "owner": "iruixos",
+  "maintainers": [],
+  "repo": "iruixos/axidps-iruixos-dark",
+  "description": "Charcoal panels and magenta-to-orange damage bars with a brighter personal row.",
+  "icon": "palette",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "tag": "release-1.0.0",
+      "asset": "iruixos-dark.zip"
+    }
+  ],
+  "verify": false,
+  "elevated": []
+}
